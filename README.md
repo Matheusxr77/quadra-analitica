@@ -15,24 +15,21 @@ Acessível diretamente pelo menu lateral (ou via `/projeto2`), o Projeto 2 está
    - Painel central com a **Matriz de Avaliação de Requisitos**, mapeando 100% dos itens do enunciado do professor com status de atendimento e botões de acesso direto.
 2. **Parte 1 — K-Means nos Times Selecionados (`/projeto2/parte1`)**:
    - Implementação de K-Means sobre as 7 métricas canônicas: `PTS`, `REB`, `AST`, `STL`, `BLK`, `PF`, `FG3M`.
-   - Seletor reativo de $K \in \{2, 3, 4, 5\}$ e filtro por time (Dallas Mavericks, Indiana Pacers ou ambos).
-   - Caracterização tática dos clusters (maior pontuação, maior assistências, maior rebotes, maior 3P, maior faltas e perfil equilibrado).
-   - **Os 7 Gráficos Canônicos:** Dispersão (Scatter Plot 2D com centroides projetados via PCA), BoxPlot por cluster, Radar Chart (assinatura z-score), Histograma por cluster, Linha temporal ao longo da temporada, Barras de jogos por cluster e Comparação entre $K=2, 3, 4$.
-   - Conclusão com Silhouette Score, Inércia e justificativa metodológica da configuração ideal ($K=3$).
+   - Seletores reativos de K (2, 3, 4 e 5), Time (Dallas Mavericks, Indiana Pacers ou ambos), Variável e Eixos do Scatter Plot (PCA 2D ou pares diretos de variáveis).
+   - Cards individuais por cluster e caracterização tática dos 6 arquétipos exigidos (maior pontuação, maior assistências, maior rebotes, maior 3P, maior faltas e perfil equilibrado).
+   - **Os 7 Gráficos Canônicos:** Dispersão (Scatter Plot 2D com centroides), Radar Chart (assinatura z-score), BoxPlot por cluster com tabela de estatística descritiva, Histograma por cluster, Linha temporal ao longo da temporada, Barras de jogos por cluster e Comparação entre K=2, 3 e 4.
+   - Conclusão com tabela e gráfico de Silhouette Score/Inércia e justificativa metodológica da configuração ideal.
    - Justificativa técnica formal dos hiperparâmetros (`n_clusters`, `init='k-means++'`, `n_init=10`, `random_state=42`).
 3. **Parte 2 — Múltiplos Algoritmos de Clustering (`/projeto2/parte2`)**:
-   - Benchmarking rigoroso entre 5 algoritmos: **K-Means**, **Hierarchical Clustering (Aglomerativo - Ward)**, **DBSCAN** (densidade e detecção de ruído), **Gaussian Mixture Model (GMM - EM)** e **Spectral Clustering** (Laplaciana de grafos).
-   - Tabela comparativa com métricas intrínsecas: Silhouette Score, Davies-Bouldin, Calinski-Harabasz, contagem de ruídos/outliers, complexidade assintótica e geometria de cluster.
-   - Gráfico de dispersão 2D interativo por algoritmo e gráfico de barras comparativo de Silhouette.
-   - Análise analítica orientada à tomada de decisão tática no basquete.
+   - Replicação integral de **todos os requisitos da Parte 1** (os 7 gráficos, cards de clusters, 6 destaques, tabela descritiva, comparação de K/regimes e justificativa de hiperparâmetros) para **Hierarchical Clustering (Ward)**, **DBSCAN** (densidade calibrada e isolamento de ruído `-1`), **Gaussian Mixture Model (GMM - EM)** e **Spectral Clustering** (Laplaciana de grafos), além do K-Means como referência.
+   - Tabela comparativa padronizada com Silhouette Score, Davies-Bouldin, Calinski-Harabasz, WCSS, contagem de ruídos/outliers, complexidade e geometria, acompanhada de síntese dinâmica para tomada de decisão.
 4. **Parte 3 — Análise Global da Liga NBA (`/projeto2/parte3`)**:
-   - Escala das análises para toda a base de dados (todos os 30 times da NBA).
-   - Mudança de estratégia com ênfase nas franquias (médias multivariadas por equipe).
-   - Respostas completas, detalhadas e embasadas em dados para as **6 perguntas fundamentais do professor** (perfis semelhantes, arquétipos ofensivos, correlação pontos vs assistências com $r = 0,55$, rebotes sem alta pontuação, perfis táticos e sentido no contexto real do basquete).
-   - Tabela completa de todas as 30 equipes classificadas por cluster.
+   - Replicação integral das **Partes 1 e 2** sobre toda a base de dados (2.238 jogos agregados nos **30 times da NBA**), com K = 2, 3, 4 e 5, benchmarking dos 5 algoritmos e os 7 gráficos adaptados para franquias (incluindo evolução mensal dos grupos na temporada regular).
+   - Justificativa explícita da **mudança de estratégia** (de partidas individuais para perfis consolidados de equipes).
+   - Respostas dinâmicas e embasadas em dados para as **6 perguntas fundamentais do professor** (perfis semelhantes, arquétipos ofensivos, correlação pontos vs. assistências com r = 0,50, rebotes sem alta pontuação, perfis táticos e sentido no contexto do basquete).
+   - Tabela completa das 30 equipes classificadas por grupo.
 5. **Fundamentos Teóricos (`/projeto2/teoria`)**:
-   - Teoria completa do K-Means (o que é centroide, distância Euclidiana, atribuição de Voronoi, recálculo, convergência, função de custo WCSS/Inércia e sensibilidade à inicialização com k-means++).
-   - Teoria, premissas e formulação matemática formal dos 5 algoritmos de clustering.
+   - Teoria completa do K-Means (os 7 tópicos exigidos) e formulação matemática dos 5 algoritmos em tipografia HTML limpa.
 
 ### 📊 Projeto 1 — Estatística Descritiva e Qualidade dos Dados
 - Visão Geral, Comparativo com Boxplot de Tukey e Histograma com KDE, Assimetria (Pearson $G_1$), Coeficiente de Variação (CV), Intervalo Interquartil (IQR), Qualidade dos Dados (detecção de duplicatas e outliers) e Dicionário de Dados.

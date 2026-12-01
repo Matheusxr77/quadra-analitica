@@ -2,19 +2,20 @@
 {% block titulo %}Quadra Analítica | Projeto 2 — Parte 3: Análise Global da Liga{% endblock %}
 {% block bibliotecas %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4"></script>
+<script src="https://cdn.jsdelivr.net/npm/@sgratzl/chartjs-chart-boxplot@4.2.0/build/index.umd.min.js"></script>
 {% endblock %}
 
 {% block conteudo %}
 <header class="cabecalho">
   <div>
     <p class="sobrelinha">PROJETO 2 · PARTE 3</p>
-    <h1>Análise Global da Liga NBA (30 Times)</h1>
+    <h1>Análise Global da Liga NBA (Todos os 30 Times)</h1>
     <p class="subtitulo">
-      Mudança de estratégia: escala de partidas individuais para o nível de franquias.
-      Segmentação das <strong>30 equipes da NBA</strong> e respostas empíricas às 6 perguntas fundamentais do enunciado.
+      Replicação integral das <strong>Partes 1 e 2</strong> sobre toda a base de dados (2.238 partidas agregadas nas
+      <strong>30 franquias da NBA</strong>), respondendo às 6 questões centrais com ênfase nos times.
     </p>
   </div>
-  <div class="status"><i></i> 30 Franquias Analisadas</div>
+  <div class="status" id="badge-status-p3"><i></i> 30 Franquias Analisadas</div>
 </header>
 
 <!-- Navegação Rápida entre as Seções do Projeto 2 -->
@@ -26,63 +27,254 @@
   <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto2_teoria') }}">📐 Fundamentos Teóricos</a>
 </nav>
 
-<!-- Seletor Interativo de K para os Times -->
-<section class="controles painel" style="margin-top: 24px;">
+<!-- Mudança de Estratégia (Exigência Explícita da Pág. 4) -->
+<section class="painel secao-inferior" id="secao-estrategia" style="margin-top: 24px; border-left: 3px solid var(--laranja);">
+  <div class="cabecalho-painel">
+    <div>
+      <p class="sobrelinha" style="color: var(--laranja);">DECISÃO METODOLÓGICA — MUDANÇA DE ESTRATÉGIA</p>
+      <h2>De Partidas Individuais para Perfis Consolidados das 30 Equipes</h2>
+    </div>
+  </div>
+  <p id="p3-texto-estrategia" class="cartao-paragrafo" style="margin-top: 10px; font-size: 13px; line-height: 1.7;">
+    Carregando justificativa metodológica…
+  </p>
+</section>
+
+<!-- Seletores Interativos (Algoritmo, K incluindo K=2, Variável e Scatter) -->
+<section class="controles painel controles-grade" style="margin-top: 20px;">
   <div>
-    <label for="seletor-p3-k">QUANTIDADE DE PERFIS DE EQUIPES (K)</label>
-    <select id="seletor-p3-k">
-      <option value="3">K = 3 grupos de equipes</option>
-      <option value="4" selected>K = 4 grupos de equipes (Recomendado)</option>
-      <option value="5">K = 5 grupos de equipes</option>
+    <label for="seletor-p3-algoritmo">ALGORITMO NA LIGA COMPLETA</label>
+    <select id="seletor-p3-algoritmo">
+      <option value="K-Means" selected>K-Means (Particional)</option>
+      <option value="Hierarchical Clustering">Hierarchical Clustering (Ward)</option>
+      <option value="DBSCAN">DBSCAN (Densidade + Outliers)</option>
+      <option value="Gaussian Mixture Model (GMM)">Gaussian Mixture Model (GMM)</option>
+      <option value="Spectral Clustering">Spectral Clustering (Grafos)</option>
     </select>
   </div>
-  <div class="nota-controle">
-    O agrupamento no nível de equipes agrupa as médias das 30 franquias ao longo da temporada regular nas 7 variáveis canônicas.
+  <div>
+    <label for="seletor-p3-k">QUANTIDADE DE GRUPOS (K)</label>
+    <select id="seletor-p3-k">
+      <option value="2">K = 2 grupos (DBSCAN: Restritivo)</option>
+      <option value="3">K = 3 grupos (DBSCAN: Ótimo)</option>
+      <option value="4" selected>K = 4 grupos (Recomendado)</option>
+      <option value="5">K = 5 grupos</option>
+    </select>
+  </div>
+  <div>
+    <label for="seletor-p3-var">VARIÁVEL (BOXPLOT / HISTOGRAMA)</label>
+    <select id="seletor-p3-var">
+      <option value="PTS">PTS — Pontos (pontos/jogo)</option>
+      <option value="REB">REB — Rebotes (rebotes/jogo)</option>
+      <option value="AST">AST — Assistências (assistências/jogo)</option>
+      <option value="STL">STL — Roubos (roubos/jogo)</option>
+      <option value="BLK">BLK — Bloqueios (bloqueios/jogo)</option>
+      <option value="PF">PF — Faltas (faltas/jogo)</option>
+      <option value="FG3M">FG3M — Cestas de 3 (cestas 3P/jogo)</option>
+    </select>
+  </div>
+  <div>
+    <label for="seletor-p3-eixos">EIXOS DO SCATTER DAS EQUIPES</label>
+    <select id="seletor-p3-eixos">
+      <option value="PCA" selected>Projeção PCA 2D (7 variáveis)</option>
+      <option value="PTS,AST">PTS × AST (Pontos vs. Assistências)</option>
+      <option value="PTS,REB">PTS × REB (Pontos vs. Rebotes)</option>
+      <option value="PTS,FG3M">PTS × FG3M (Pontos vs. Cestas de 3)</option>
+      <option value="REB,BLK">REB × BLK (Rebotes vs. Bloqueios)</option>
+      <option value="STL,PF">STL × PF (Roubos vs. Faltas)</option>
+    </select>
   </div>
 </section>
 
-<!-- Respostas Estruturadas às 6 Perguntas Centrais do Professor -->
+<!-- ==================== SEÇÃO A: 6 PERGUNTAS CENTRAIS DO ENUNCIADO ==================== -->
 <section class="painel secao-inferior" id="secao-perguntas">
   <div class="cabecalho-painel">
     <div>
       <p class="sobrelinha">ANÁLISE CRÍTICA CONTEXTUALIZADA</p>
       <h2>Respostas às 6 Questões Fundamentais do Enunciado</h2>
-      <p>Investigação empírica orientada a dados no contexto técnico e tático do basquete profissional contemporâneo.</p>
+      <p>Respostas geradas dinamicamente a partir das 30 franquias para o algoritmo e K selecionados.</p>
+    </div>
+  </div>
+  <div class="grade-cartoes-texto" style="margin-top: 18px;" id="container-respostas-p3"></div>
+</section>
+
+<!-- ==================== SEÇÃO B: BENCHMARKING DOS 5 ALGORITMOS NA LIGA ==================== -->
+<section class="painel secao-inferior" id="secao-p3-benchmarking">
+  <div class="cabecalho-painel">
+    <div>
+      <p class="sobrelinha">PARTE 2 NA ESCALA DA LIGA</p>
+      <h2>Comparação dos 5 Algoritmos sobre os 30 Times da NBA</h2>
+      <p>Avaliação comparativa de desempenho de todos os paradigmas de clustering aplicados às franquias.</p>
     </div>
   </div>
 
-  <div class="grade-cartoes-texto" style="margin-top: 18px;" id="container-respostas-p3">
-    <!-- Preenchido dinamicamente com as perguntas e respostas analíticas -->
+  <div class="tabela-rolavel" style="margin-top: 16px;">
+    <table class="tabela-medida">
+      <thead>
+        <tr>
+          <th>Algoritmo</th><th>Paradigma</th><th class="num">Grupos</th><th class="num">Ruídos (−1)</th>
+          <th class="num">Silhouette ↑</th><th class="num">Davies-Bouldin ↓</th><th class="num">Calinski-Harabasz ↑</th><th class="num">WCSS ↓</th>
+        </tr>
+      </thead>
+      <tbody id="p3-corpo-benchmarking"></tbody>
+    </table>
+  </div>
+
+  <div class="grade-graficos" style="margin-top: 18px;">
+    <article class="painel">
+      <div class="cabecalho-painel"><div><h3>Silhouette Score dos 5 Algoritmos (30 Times)</h3></div></div>
+      <div class="area-grafico"><canvas id="grafico-p3-bench-sil"></canvas></div>
+    </article>
+    <article class="painel leitura">
+      <div class="cabecalho-painel"><div><p class="sobrelinha">TOMADA DE DECISÃO GLOBAL</p><h3>Síntese Comparativa na Liga</h3></div></div>
+      <div id="p3-sintese-benchmarking" style="margin-top: 12px; font-size: 13px; line-height: 1.7; color: #c5d0dc;"></div>
+    </article>
   </div>
 </section>
 
-<!-- Gráficos da Liga: Dispersão Multivariada e Relação PTS vs AST -->
+<!-- ==================== SEÇÃO C: PERFIS DOS GRUPOS + 7 GRÁFICOS NA LIGA ==================== -->
+<section class="painel secao-inferior">
+  <div class="cabecalho-painel">
+    <div>
+      <p class="sobrelinha">CARACTERIZAÇÃO DOS GRUPOS DE EQUIPES</p>
+      <h2>Arquétipos da Liga e 6 Destaques do Enunciado</h2>
+    </div>
+  </div>
+  <div class="lista-cards-clusters" id="p3-cards-clusters" style="margin-top: 16px;"></div>
+  <div class="grade-tres" id="p3-destaques-enunciado" style="margin-top: 20px;"></div>
+</section>
+
+<!-- Gráficos 1 e Relação PTS×AST -->
 <section class="grade-graficos" style="margin-top: 24px;">
   <article class="painel">
     <div class="cabecalho-painel">
       <div>
-        <p class="sobrelinha">MAPA TÁTICO DA LIGA</p>
-        <h3>Projeção 2D dos 30 Times da NBA (PCA)</h3>
-        <p>Posicionamento de cada franquia de acordo com a semelhança estatística global</p>
+        <p class="sobrelinha">GRÁFICO 1 DE 7 — SCATTER PLOT</p>
+        <h3>Mapa Tático dos 30 Times da NBA</h3>
+        <p>Posicionamento das franquias por semelhança estatística e centroides de grupo</p>
       </div>
     </div>
-    <div class="area-grafico">
-      <canvas id="grafico-p3-scatter-times"></canvas>
+    <div class="area-grafico"><canvas id="grafico-p3-scatter-times"></canvas></div>
+  </article>
+
+  <article class="painel">
+    <div class="cabecalho-painel">
+      <div>
+        <p class="sobrelinha">PERGUNTA 3 DO ENUNCIADO</p>
+        <h3 id="titulo-p3-pts-ast">Pontos vs. Assistências</h3>
+        <p>Verificação empírica da correlação linear entre pontuação e distribuição de bola</p>
+      </div>
+    </div>
+    <div class="area-grafico"><canvas id="grafico-p3-pts-ast"></canvas></div>
+  </article>
+</section>
+
+<!-- Gráficos 2 e 6: Radar e Quantidade de Times por Grupo -->
+<section class="grade-graficos" style="margin-top: 16px;">
+  <article class="painel">
+    <div class="cabecalho-painel">
+      <div>
+        <p class="sobrelinha">GRÁFICO 2 DE 7 — RADAR CHART</p>
+        <h3>Perfil Estatístico dos Grupos de Equipes</h3>
+        <p>Z-scores médios nas 7 métricas em relação à média da liga</p>
+      </div>
+    </div>
+    <div class="area-grafico"><canvas id="grafico-p3-radar"></canvas></div>
+  </article>
+
+  <article class="painel">
+    <div class="cabecalho-painel">
+      <div>
+        <p class="sobrelinha">GRÁFICO 6 DE 7 — BARRAS</p>
+        <h3>Quantidade de Equipes por Grupo</h3>
+        <p>Distribuição das 30 franquias entre os perfis táticos encontrados</p>
+      </div>
+    </div>
+    <div class="area-grafico"><canvas id="grafico-p3-barras"></canvas></div>
+  </article>
+</section>
+
+<!-- Gráficos 3 e 4: BoxPlot (+ Descritiva) e Histograma -->
+<section class="grade-graficos" style="margin-top: 16px;">
+  <article class="painel">
+    <div class="cabecalho-painel">
+      <div>
+        <p class="sobrelinha">GRÁFICO 3 DE 7 — BOXPLOT</p>
+        <h3>BoxPlot por Grupo (<span class="p3-rotulo-var-ativa">PTS</span>)</h3>
+        <p>Dispersão das médias das equipes dentro de cada agrupamento</p>
+      </div>
+    </div>
+    <div class="area-grafico"><canvas id="grafico-p3-boxplot"></canvas></div>
+    <div class="tabela-rolavel" style="margin-top: 14px;">
+      <table class="tabela-medida tabela-compacta">
+        <thead>
+          <tr>
+            <th>Grupo</th><th class="num">Times</th><th class="num">Média</th><th class="num">Mediana</th>
+            <th class="num">DP</th><th class="num">Q1</th><th class="num">Q3</th><th class="num">IQR</th><th class="num">Outliers</th>
+          </tr>
+        </thead>
+        <tbody id="p3-corpo-descritiva-boxplot"></tbody>
+      </table>
     </div>
   </article>
 
   <article class="painel">
     <div class="cabecalho-painel">
       <div>
-        <p class="sobrelinha">RELAÇÃO FUNDAMENTAL</p>
-        <h3>Pontos vs. Assistências (r = 0,55)</h3>
-        <p>Verificação empírica: times com muitos pontos também possuem alto volume de assistências</p>
+        <p class="sobrelinha">GRÁFICO 4 DE 7 — HISTOGRAMA</p>
+        <h3>Histograma das 30 Equipes (<span class="p3-rotulo-var-ativa">PTS</span>)</h3>
+        <p>Frequência de franquias por faixa de valor segmentada por grupo</p>
       </div>
     </div>
-    <div class="area-grafico">
-      <canvas id="grafico-p3-pts-ast"></canvas>
-    </div>
+    <div class="area-grafico"><canvas id="grafico-p3-histograma"></canvas></div>
   </article>
+</section>
+
+<!-- Gráficos 5 e 7: Evolução Mensal na Temporada e Comparação K=2, 3, 4 -->
+<section class="grade-graficos" style="margin-top: 16px;">
+  <article class="painel">
+    <div class="cabecalho-painel">
+      <div>
+        <p class="sobrelinha">GRÁFICO 5 DE 7 — LINHA TEMPORAL</p>
+        <h3>Evolução Mensal dos Grupos ao Longo da Temporada</h3>
+        <p>Pontuação média mensal (PTS/jogo) de cada grupo de franquias durante a temporada regular</p>
+      </div>
+    </div>
+    <div class="area-grafico"><canvas id="grafico-p3-linha"></canvas></div>
+  </article>
+
+  <article class="painel">
+    <div class="cabecalho-painel">
+      <div>
+        <p class="sobrelinha">GRÁFICO 7 DE 7 — COMPARAÇÃO K = 2, 3 e 4</p>
+        <h3>Silhouette Score e Inércia na Liga (30 Times)</h3>
+        <p>Avaliação quantitativa para escolher a quantidade ideal de grupos de franquias</p>
+      </div>
+    </div>
+    <div class="area-grafico"><canvas id="grafico-p3-comparacao-k"></canvas></div>
+  </article>
+</section>
+
+<!-- Conclusão K=2, 3, 4 na Liga -->
+<section class="painel secao-inferior">
+  <div class="cabecalho-painel">
+    <div>
+      <p class="sobrelinha">CONCLUSÃO METODOLÓGICA DA PARTE 3</p>
+      <h2>Comparação de K = 2, K = 3 e K = 4 para os 30 Times</h2>
+    </div>
+  </div>
+  <div class="tabela-rolavel" style="margin-top: 14px;">
+    <table class="tabela-medida">
+      <thead>
+        <tr>
+          <th>Configuração</th><th class="num">Silhouette ↑</th><th class="num">WCSS ↓</th>
+          <th class="num">Davies-Bouldin ↓</th><th class="num">Calinski-Harabasz ↑</th><th>Leitura</th>
+        </tr>
+      </thead>
+      <tbody id="p3-corpo-tabela-comp-k"></tbody>
+    </table>
+  </div>
+  <div id="p3-texto-justificativa-k" style="margin-top: 14px; font-size: 13px; line-height: 1.7; color: #c5d0dc;"></div>
 </section>
 
 <!-- Tabela Padronizada de Todos os 30 Times da NBA por Cluster -->
@@ -90,8 +282,8 @@
   <div class="cabecalho-painel">
     <div>
       <p class="sobrelinha">BASE COMPLETA PADRONIZADA</p>
-      <h2>Classificação das 30 Equipes da NBA por Cluster</h2>
-      <p>Médias da temporada regular em cada métrica canônica (em unidades por partida com 2 casas decimais).</p>
+      <h2>Classificação das 30 Equipes da NBA por Grupo</h2>
+      <p>Médias da temporada regular em cada métrica canônica (todas em unidades por jogo com 2 casas decimais).</p>
     </div>
   </div>
 
@@ -100,14 +292,14 @@
       <thead>
         <tr>
           <th>Equipe (Franquia)</th>
-          <th>Cluster / Perfil</th>
-          <th class="num">PTS (pts)</th>
-          <th class="num">REB (reb)</th>
-          <th class="num">AST (ast)</th>
-          <th class="num">STL (roubos)</th>
-          <th class="num">BLK (tocos)</th>
-          <th class="num">PF (faltas)</th>
-          <th class="num">FG3M (3P)</th>
+          <th>Grupo / Cluster</th>
+          <th class="num">PTS (pts/j)</th>
+          <th class="num">REB (reb/j)</th>
+          <th class="num">AST (ast/j)</th>
+          <th class="num">STL (roub/j)</th>
+          <th class="num">BLK (toc/j)</th>
+          <th class="num">PF (falt/j)</th>
+          <th class="num">FG3M (3P/j)</th>
         </tr>
       </thead>
       <tbody id="corpo-tabela-p3-times">
