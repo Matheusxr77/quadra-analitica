@@ -143,6 +143,7 @@ def criar_blueprint(
             "projeto2_parte2.html",
             pagina_ativa="projeto2_parte2",
             projeto_ativo=2,
+            times=TIMES_ANALISADOS,
         )
 
     @rotas.get("/projeto2/parte3")
@@ -176,17 +177,29 @@ def criar_blueprint(
     @rotas.get("/api/projeto2/comparar-k")
     def api_projeto2_comparar_k():
         time = request.args.get("time", "Todos", type=str).strip()
-        return jsonify(servico_p2.parte1_comparar_k(time=time))
+        algoritmo = request.args.get("algoritmo", "K-Means", type=str).strip()
+        return jsonify(servico_p2.parte1_comparar_k(time=time, algoritmo=algoritmo))
 
     @rotas.get("/api/projeto2/parte2")
     def api_projeto2_parte2():
+        time = request.args.get("time", "Todos", type=str).strip()
         k = request.args.get("k", 3, type=int)
-        return jsonify(servico_p2.parte2_multiplos_algoritmos(k=k))
+        algoritmo = request.args.get(
+            "algoritmo", "Hierarchical Clustering", type=str
+        ).strip()
+        return jsonify(
+            servico_p2.parte2_multiplos_algoritmos(
+                time=time, k=k, algoritmo=algoritmo
+            )
+        )
 
     @rotas.get("/api/projeto2/parte3")
     def api_projeto2_parte3():
         k = request.args.get("k", 4, type=int)
-        return jsonify(servico_p2.parte3_analise_global(k=k))
+        algoritmo = request.args.get("algoritmo", "K-Means", type=str).strip()
+        return jsonify(
+            servico_p2.parte3_analise_global(k=k, algoritmo=algoritmo)
+        )
 
     @rotas.get("/api/projeto2/teoria")
     def api_projeto2_teoria():
