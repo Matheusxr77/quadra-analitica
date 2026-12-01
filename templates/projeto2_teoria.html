@@ -6,8 +6,8 @@
     <p class="sobrelinha">PROJETO 2 · FUNDAMENTOS TEÓRICOS</p>
     <h1>Teoria e Formulação Matemática dos Algoritmos</h1>
     <p class="subtitulo">
-      Fundamentação conceitual e equações matemáticas exigidas para os <strong>5 algoritmos de clustering</strong>
-      e para o ciclo de iteração do K-Means.
+      Fundamentação conceitual e equações matemáticas exigidas para o ciclo do <strong>K-Means</strong>
+      (Parte 1) e para os <strong>5 algoritmos de clustering</strong> implementados (Parte 2).
     </p>
   </div>
   <div class="status"><i></i> Formulações Formais</div>
@@ -38,9 +38,7 @@
       <h4>{{ topico.item }}</h4>
       <p class="cartao-paragrafo">{{ topico.explicacao }}</p>
       <div class="bloco-formula" style="margin-top: 10px;">
-        <div class="formula">
-          <code>{{ topico.formula }}</code>
-        </div>
+        <div class="formula">{{ topico.formula_html | safe }}</div>
       </div>
     </article>
     {% endfor %}
@@ -63,12 +61,10 @@
       <h4>{{ algo.nome }}</h4>
       <p class="cartao-sub">{{ algo.categoria }}</p>
       <p class="cartao-paragrafo">{{ algo.resumo }}</p>
-      
+
       <div class="bloco-formula" style="margin: 10px 0;">
-        <span class="rotulo" style="color: var(--azul); font-size: 11px; font-weight: 700;">FORMULAÇÃO MATEMÁTICA:</span>
-        <div class="formula">
-          <code>{{ algo.matematica }}</code>
-        </div>
+        <span class="rotulo" style="color: var(--azul); font-size: 10px; font-weight: 700; letter-spacing: 1px;">FORMULAÇÃO MATEMÁTICA:</span>
+        <div class="formula">{{ algo.matematica_html | safe }}</div>
       </div>
 
       <dl>

@@ -27,8 +27,8 @@
   <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto2_teoria') }}">📐 Fundamentos Teóricos</a>
 </nav>
 
-<!-- Seletor Interativo de K, Time e Variável -->
-<section class="controles painel" style="margin-top: 24px;">
+<!-- Seletor Interativo de Time, K, Variável e Eixos do Scatter -->
+<section class="controles painel controles-grade" style="margin-top: 24px;">
   <div>
     <label for="seletor-p1-time">TIME</label>
     <select id="seletor-p1-time">
@@ -48,19 +48,27 @@
     </select>
   </div>
   <div>
-    <label for="seletor-p1-var">VARIÁVEL PARA BOXPLOT/HISTOGRAMA</label>
+    <label for="seletor-p1-var">VARIÁVEL (BOXPLOT / HISTOGRAMA)</label>
     <select id="seletor-p1-var">
-      <option value="PTS">PTS — Pontos</option>
-      <option value="REB">REB — Rebotes</option>
-      <option value="AST">AST — Assistências</option>
-      <option value="STL">STL — Roubos de bola</option>
-      <option value="BLK">BLK — Bloqueios</option>
-      <option value="PF">PF — Faltas pessoais</option>
-      <option value="FG3M">FG3M — Cestas de 3 convertidas</option>
+      <option value="PTS">PTS — Pontos (pontos/jogo)</option>
+      <option value="REB">REB — Rebotes (rebotes/jogo)</option>
+      <option value="AST">AST — Assistências (assistências/jogo)</option>
+      <option value="STL">STL — Roubos de bola (roubos/jogo)</option>
+      <option value="BLK">BLK — Bloqueios (bloqueios/jogo)</option>
+      <option value="PF">PF — Faltas pessoais (faltas/jogo)</option>
+      <option value="FG3M">FG3M — Cestas de 3 (cestas 3P/jogo)</option>
     </select>
   </div>
-  <div class="nota-controle">
-    Alterne K ou o time para recalcular dinamicamente os 7 gráficos e interpretações.
+  <div>
+    <label for="seletor-p1-eixos">EIXOS DO SCATTER PLOT</label>
+    <select id="seletor-p1-eixos">
+      <option value="PCA" selected>Projeção PCA 2D (7 variáveis)</option>
+      <option value="PTS,AST">PTS × AST (Pontos vs. Assistências)</option>
+      <option value="PTS,REB">PTS × REB (Pontos vs. Rebotes)</option>
+      <option value="PTS,FG3M">PTS × FG3M (Pontos vs. Cestas de 3)</option>
+      <option value="REB,BLK">REB × BLK (Rebotes vs. Bloqueios)</option>
+      <option value="STL,PF">STL × PF (Roubos vs. Faltas)</option>
+    </select>
   </div>
 </section>
 
@@ -69,7 +77,7 @@
   <div class="cartao">
     <div class="rotulo">Silhouette Score</div>
     <div class="valor" id="val-silhueta">—</div>
-    <div class="detalhe">Coesão e separabilidade (-1 a +1)</div>
+    <div class="detalhe">Coesão e separabilidade (−1 a +1)</div>
   </div>
   <div class="cartao">
     <div class="rotulo">Inércia (WCSS)</div>
@@ -88,19 +96,38 @@
   </div>
 </section>
 
-<!-- Caracterização dos Clusters Exigidos no Enunciado -->
+<!-- Leitura Crítica Dinâmica -->
+<section class="painel secao-inferior">
+  <div class="cabecalho-painel">
+    <div>
+      <p class="sobrelinha">ANÁLISE CRÍTICA DOS RESULTADOS</p>
+      <h2>Interpretação Textual da Configuração Atual</h2>
+    </div>
+  </div>
+  <p id="texto-interpretacao-p1" class="cartao-paragrafo" style="margin-top: 12px; font-size: 13px; line-height: 1.7;">
+    Carregando análise crítica…
+  </p>
+</section>
+
+<!-- Cards Individuais dos Clusters (conforme Exemplo da pág. 3 do PDF) -->
 <section class="painel secao-inferior" id="secao-perfis">
   <div class="cabecalho-painel">
     <div>
-      <p class="sobrelinha">CARACTERIZAÇÃO TÁTICA DOS CLUSTERS</p>
-      <h2>Padrões Identificados nas Partidas Analisadas</h2>
-      <p>Mapeamento dos 6 arquétipos solicitados expressamente no edital do Projeto 2.</p>
+      <p class="sobrelinha">PERFIL DOS AGRUPAMENTOS ENCONTRADOS</p>
+      <h2>Descrição Individual de Cada Cluster (K Selecionado)</h2>
+      <p>Caracterização das partidas pertencentes a cada agrupamento identificado pelo K-Means.</p>
     </div>
   </div>
+  <div class="lista-cards-clusters" id="container-cards-clusters-p1" style="margin-top: 16px;"></div>
 
-  <div class="grade-tres" id="container-destaques-enunciado">
-    <!-- Preenchido via JavaScript dinamicamente com base nas médias -->
+  <div class="cabecalho-painel" style="margin-top: 28px;">
+    <div>
+      <p class="sobrelinha">DESTAQUES EXIGIDOS NO ENUNCIADO</p>
+      <h3>Mapeamento dos 6 Arquétipos Táticos</h3>
+      <p>Identificação automática do cluster líder em cada dimensão solicitada pelo edital.</p>
+    </div>
   </div>
+  <div class="grade-tres" id="container-destaques-enunciado"></div>
 </section>
 
 <!-- Seção dos 7 Gráficos Exigidos -->
@@ -109,7 +136,7 @@
     <p class="sobrelinha">EXIGÊNCIA METODOLÓGICA</p>
     <h2>Os 7 Gráficos Canônicos do K-Means</h2>
   </div>
-  <span class="badge">Padronização visual e unidades explícitas</span>
+  <span class="badge">Título, eixos rotulados, unidades e legendas em todos os gráficos</span>
 </div>
 
 <!-- Gráficos 1 e 2: Scatter Plot e Radar Chart -->
@@ -118,8 +145,8 @@
     <div class="cabecalho-painel">
       <div>
         <p class="sobrelinha">GRÁFICO 1 DE 7</p>
-        <h3>Gráfico de Dispersão (Scatter Plot 2D)</h3>
-        <p>Projeção dos jogos via PCA com posicionamento dos centroides dos clusters</p>
+        <h3>Gráfico de Dispersão — Scatter Plot</h3>
+        <p>Partidas coloridas por cluster com marcação dos centroides (altere os eixos no seletor superior)</p>
       </div>
     </div>
     <div class="area-grafico">
@@ -132,7 +159,7 @@
       <div>
         <p class="sobrelinha">GRÁFICO 2 DE 7</p>
         <h3>Radar Chart — Perfil Estatístico dos Clusters</h3>
-        <p>Z-scores das 7 variáveis canônicas sobrepostos para comparação de assinaturas táticas</p>
+        <p>Z-scores médios (desvios-padrão em relação à média) nas 7 variáveis canônicas</p>
       </div>
     </div>
     <div class="area-grafico">
@@ -141,18 +168,36 @@
   </article>
 </section>
 
-<!-- Gráficos 3 e 4: BoxPlot e Histograma -->
+<!-- Gráficos 3 e 4: BoxPlot (+ Estatística Descritiva) e Histograma -->
 <section class="grade-graficos" style="margin-top: 16px;">
   <article class="painel">
     <div class="cabecalho-painel">
       <div>
         <p class="sobrelinha">GRÁFICO 3 DE 7</p>
         <h3>BoxPlot por Cluster (<span class="rotulo-var-ativa">PTS</span>)</h3>
-        <p>Distribuição de Tukey: mediana, quartis Q1-Q3, bigodes e outliers por agrupamento</p>
+        <p>Distribuição de Tukey (Q1, mediana, Q3, bigodes e outliers) integrada à estatística descritiva</p>
       </div>
     </div>
     <div class="area-grafico">
       <canvas id="grafico-p1-boxplot"></canvas>
+    </div>
+    <div class="tabela-rolavel" style="margin-top: 14px;">
+      <table class="tabela-medida tabela-compacta">
+        <thead>
+          <tr>
+            <th>Cluster</th>
+            <th class="num">n</th>
+            <th class="num">Média</th>
+            <th class="num">Mediana</th>
+            <th class="num">DP</th>
+            <th class="num">Q1</th>
+            <th class="num">Q3</th>
+            <th class="num">IQR</th>
+            <th class="num">Outliers</th>
+          </tr>
+        </thead>
+        <tbody id="corpo-descritiva-boxplot-p1"></tbody>
+      </table>
     </div>
   </article>
 
@@ -160,8 +205,8 @@
     <div class="cabecalho-painel">
       <div>
         <p class="sobrelinha">GRÁFICO 4 DE 7</p>
-        <h3>Histograma — Distribuição por Variável (<span class="rotulo-var-ativa">PTS</span>)</h3>
-        <p>Frequência absoluta de partidas por faixa de valor, segmentada pelos clusters</p>
+        <h3>Histograma — Distribuição das Partidas (<span class="rotulo-var-ativa">PTS</span>)</h3>
+        <p>Frequência absoluta de partidas por faixa de valor, segmentada por cluster</p>
       </div>
     </div>
     <div class="area-grafico">
@@ -177,7 +222,7 @@
       <div>
         <p class="sobrelinha">GRÁFICO 5 DE 7</p>
         <h3>Gráfico de Linha — Evolução dos Clusters na Temporada</h3>
-        <p>Cronologia das partidas ao longo das datas para detectar fases ou sequências táticas</p>
+        <p>Cronologia das partidas ao longo das datas da temporada regular</p>
       </div>
     </div>
     <div class="area-grafico">
@@ -190,7 +235,7 @@
       <div>
         <p class="sobrelinha">GRÁFICO 6 DE 7</p>
         <h3>Quantidade de Jogos por Cluster (Barras)</h3>
-        <p>Volume de partidas atribuídas a cada cluster e sua respectiva proporção (%)</p>
+        <p>Contagem de partidas atribuídas a cada cluster e participação percentual (%)</p>
       </div>
     </div>
     <div class="area-grafico">
@@ -199,13 +244,13 @@
   </article>
 </section>
 
-<!-- Gráfico 7: Comparação entre K=2, K=3 e K=4 -->
+<!-- Gráfico 7 e Conclusão: Comparação entre K=2, K=3 e K=4 -->
 <section class="painel secao-inferior" id="secao-conclusao">
   <div class="cabecalho-painel">
     <div>
       <p class="sobrelinha">GRÁFICO 7 DE 7 &amp; CONCLUSÃO</p>
-      <h2>Comparação de Silhouette Score e Inércia (K=2, K=3 e K=4)</h2>
-      <p>Avaliação quantitativa de validação intrínseca para justificar a escolha ideal do número de clusters.</p>
+      <h2>Comparação entre K = 2, K = 3 e K = 4 (Silhouette Score e Inércia)</h2>
+      <p>Avaliação quantitativa das três configurações exigidas para fundamentar a escolha de K.</p>
     </div>
   </div>
 
@@ -213,8 +258,8 @@
     <article class="painel">
       <div class="cabecalho-painel">
         <div>
-          <h3>Curva de Silhouette e Inércia por K</h3>
-          <p>Equilíbrio entre coesão matemática e discernibilidade tática</p>
+          <h3>Curva de Silhouette Score e Inércia (WCSS)</h3>
+          <p>Trade-off entre coesão geométrica e detalhamento tático</p>
         </div>
       </div>
       <div class="area-grafico">
@@ -234,15 +279,33 @@
       </div>
     </article>
   </div>
+
+  <div class="tabela-rolavel" style="margin-top: 18px;">
+    <table class="tabela-medida">
+      <thead>
+        <tr>
+          <th>Configuração</th>
+          <th class="num">Silhouette Score ↑</th>
+          <th class="num">Inércia (WCSS) ↓</th>
+          <th class="num">Davies-Bouldin ↓</th>
+          <th class="num">Calinski-Harabasz ↑</th>
+          <th>Leitura Comparativa</th>
+        </tr>
+      </thead>
+      <tbody id="corpo-tabela-comp-k-p1">
+        <tr><td colspan="6">Carregando comparativo de K…</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <!-- Tabela Padronizada de Médias por Cluster -->
 <section class="painel secao-inferior">
   <div class="cabecalho-painel">
     <div>
-      <p class="sobrelinha">MÉDIAS CENTRAIS</p>
-      <h2>Tabela Padronizada de Desempenho por Cluster</h2>
-      <p>Valores médios absolutos para cada uma das 7 variáveis canônicas em unidades por jogo.</p>
+      <p class="sobrelinha">MÉDIAS CENTRAIS PADRONIZADAS</p>
+      <h2>Tabela de Desempenho Médio por Cluster</h2>
+      <p>Médias aritméticas por jogo em cada uma das 7 variáveis canônicas (todas com 2 casas decimais).</p>
     </div>
   </div>
 
@@ -252,14 +315,14 @@
         <tr>
           <th>Cluster</th>
           <th>Perfil Tático Predominante</th>
-          <th class="num">Jogos (n)</th>
-          <th class="num">PTS (pts)</th>
-          <th class="num">REB (reb)</th>
-          <th class="num">AST (ast)</th>
-          <th class="num">STL (roubos)</th>
-          <th class="num">BLK (tocos)</th>
-          <th class="num">PF (faltas)</th>
-          <th class="num">FG3M (3P conv.)</th>
+          <th class="num">Jogos (n / %)</th>
+          <th class="num">PTS (pts/j)</th>
+          <th class="num">REB (reb/j)</th>
+          <th class="num">AST (ast/j)</th>
+          <th class="num">STL (roub/j)</th>
+          <th class="num">BLK (toc/j)</th>
+          <th class="num">PF (falt/j)</th>
+          <th class="num">FG3M (3P/j)</th>
         </tr>
       </thead>
       <tbody id="corpo-tabela-medias-clusters">
@@ -269,8 +332,8 @@
   </div>
   <p class="nota-tabela">
     Todas as médias expressas em unidades por partida com 2 casas decimais padronizadas.
-    O algoritmo K-Means foi treinado sobre os dados com padronização z-score (StandardScaler), garantindo que
-    variáveis de maior magnitude absoluta (como PTS ~115) não dominem artificialmente variáveis de menor escala (como BLK ~5).
+    O algoritmo K-Means foi ajustado sobre os dados padronizados (StandardScaler: média 0, desvio padrão 1),
+    garantindo peso equitativo entre as 7 métricas.
   </p>
 </section>
 
@@ -280,56 +343,12 @@
     <div>
       <p class="sobrelinha">RIGOR TÉCNICO EXIGIDO PELO ENUNCIADO</p>
       <h2>Justificativa dos Hiperparâmetros do K-Means</h2>
-      <p>Fundamentação teórica para cada decisão de parametrização adotada no algoritmo.</p>
+      <p>Fundamentação teórica e prática de cada parâmetro adotado no modelo.</p>
     </div>
   </div>
 
-  <div class="grade-cartoes-texto" style="margin-top: 16px;">
-    <article class="cartao-texto">
-      <h4>n_clusters (Quantidade de clusters K)</h4>
-      <p class="cartao-sub">Valores avaliados: K ∈ {2, 3, 4}</p>
-      <p class="cartao-paragrafo">
-        <strong>Justificativa:</strong> Permitimos ao avaliador alternar entre K=2, 3 e 4 no seletor reativo.
-        Metodologicamente, adotamos <strong>K = 3</strong> como a configuração padrão e ótima para o basquete profissional.
-        K=2 colapsa a realidade em uma dicotomia simplista de jogos de alto versus baixo ritmo, perdendo a especialização defensiva.
-        K=4 produz sobreposição de centroides e fragmentação excessiva, diminuindo o Silhouette Score.
-        K=3 equilibra separabilidade estatística e clareza tática (ataque explosivo, garrafão/defesa e equilíbrio cadenciado).
-      </p>
-    </article>
-
-    <article class="cartao-texto">
-      <h4>init (Método de inicialização)</h4>
-      <p class="cartao-sub">Valor adotado: 'k-means++'</p>
-      <p class="cartao-paragrafo">
-        <strong>Justificativa:</strong> A inicialização aleatória padrão (Forgy/Random Partition) é notoriamente sensível
-        a escolhas iniciais desfavoráveis, podendo convergir para mínimos locais estagnados.
-        O método <code>k-means++</code> escolhe o primeiro centroide aleatoriamente e cada centroide subsequente com probabilidade
-        proporcional ao quadrado da distância mínima ao centroide mais próximo ($D(x)^2$).
-        Isso espalha geometricamente os pontos de partida no espaço $\mathbb{R}^7$, acelerando a convergência e garantindo limite teórico de erro comprovado de $O(\log K)$.
-      </p>
-    </article>
-
-    <article class="cartao-texto">
-      <h4>n_init (Número de reinicializações independentes)</h4>
-      <p class="cartao-sub">Valor adotado: n_init = 10</p>
-      <p class="cartao-paragrafo">
-        <strong>Justificativa:</strong> Como a função de custo do K-Means (WCSS) não é convexa, executar o algoritmo apenas uma vez
-        pode resultar em um agrupamento subótimo. Fixar <code>n_init = 10</code> instrui o sistema a executar o algoritmo
-        10 vezes completas com diferentes sementes de centroides do <code>k-means++</code>, selecionando automaticamente
-        o modelo final com a menor inércia (WCSS) global, assegurando estabilidade analítica de alto nível.
-      </p>
-    </article>
-
-    <article class="cartao-texto">
-      <h4>random_state (Controle de reprodutibilidade)</h4>
-      <p class="cartao-sub">Valor adotado: random_state = 42</p>
-      <p class="cartao-paragrafo">
-        <strong>Justificativa:</strong> Fixar o gerador pseudoaleatório (PRNG) em <code>random_state = 42</code> é indispensável
-        para garantir a reprodutibilidade científica e avaliativa exigida pelo professor.
-        Dessa forma, qualquer membro da banca ou grupo que execute o sistema localmente ou na nuvem obterá exatamente
-        os mesmos centroides, as mesmas atribuições de jogos e os mesmos valores numéricos de silhueta.
-      </p>
-    </article>
+  <div class="grade-cartoes-texto" style="margin-top: 16px;" id="container-hiperparametros-p1">
+    <!-- Preenchido dinamicamente a partir dos parâmetros reais da execução -->
   </div>
 </section>
 {% endblock %}

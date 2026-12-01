@@ -10,7 +10,7 @@
       Múltiplos Algoritmos e Análise Global da Liga NBA.
     </p>
   </div>
-  <div class="status"><i></i> Requisitos Mapeados</div>
+  <div class="status"><i></i> 100% dos Requisitos Cobertos</div>
 </header>
 
 <!-- Navegação Rápida entre as Seções do Projeto 2 -->
@@ -27,16 +27,17 @@
   <article class="painel cartao-projeto">
     <div class="tag-etapa">PARTE 1</div>
     <h3>K-Means nos Times Selecionados</h3>
-    <p class="cartao-sub">Dallas Mavericks e Indiana Pacers</p>
+    <p class="cartao-sub">Dallas Mavericks e Indiana Pacers (149 jogos)</p>
     <p class="cartao-desc">
       Aplicação do algoritmo K-Means nas 7 variáveis canônicas (PTS, REB, AST, STL, BLK, PF, FG3M).
-      Seleção interativa de K (2, 3 e 4), caracterização tática dos clusters, todos os 7 gráficos e Silhouette Score.
+      Seleção interativa de K (2, 3, 4 e 5), caracterização tática dos clusters, todos os 7 gráficos,
+      estatística descritiva e Silhouette Score.
     </p>
     <ul class="lista-itens-curta">
-      <li>✓ Filtro interativo de K (2, 3, 4) e Time</li>
-      <li>✓ 7 gráficos canônicos completos</li>
-      <li>✓ Caracterização tática dos clusters</li>
-      <li>✓ Justificativa formal de hiperparâmetros</li>
+      <li>✓ Filtro interativo de K (2, 3, 4, 5), Time e Variável</li>
+      <li>✓ 7 gráficos canônicos + tabela descritiva no BoxPlot</li>
+      <li>✓ Cards individuais dos clusters + 6 destaques táticos</li>
+      <li>✓ Justificativa formal de hiperparâmetros e de K</li>
     </ul>
     <a class="botao-principal" href="{{ url_for('relatorio.pagina_projeto2_parte1') }}">Abrir Parte 1 →</a>
   </article>
@@ -44,16 +45,16 @@
   <article class="painel cartao-projeto">
     <div class="tag-etapa">PARTE 2</div>
     <h3>Múltiplos Algoritmos de Clustering</h3>
-    <p class="cartao-sub">5 Paradigmas Comparados</p>
+    <p class="cartao-sub">Replicação Integral da Parte 1 em 5 Paradigmas</p>
     <p class="cartao-desc">
-      Implementação comparativa entre K-Means, Agrupamento Hierárquico (Ward), DBSCAN,
-      Gaussian Mixture Models (GMM) e Spectral Clustering para tomada de decisão.
+      Implementação completa (todos os 7 gráficos, perfis, hiperparâmetros e silhuetas) para
+      Hierarchical Clustering (Ward), DBSCAN, GMM e Spectral Clustering, mais benchmarking comparativo.
     </p>
     <ul class="lista-itens-curta">
-      <li>✓ K-Means, Hierárquico, DBSCAN, GMM e Spectral</li>
-      <li>✓ Tabela comparativa padronizada</li>
-      <li>✓ Métricas: Silhouette, Davies-Bouldin, Calinski</li>
-      <li>✓ Teoria matemática dos 5 algoritmos</li>
+      <li>✓ 5 algoritmos com tabela e gráfico comparativos</li>
+      <li>✓ Todos os 7 gráficos e perfis para o algoritmo escolhido</li>
+      <li>✓ Filtro por Time, K/Regime, Variável e eixos do Scatter</li>
+      <li>✓ Justificativa técnica dos hiperparâmetros de cada modelo</li>
     </ul>
     <a class="botao-principal" href="{{ url_for('relatorio.pagina_projeto2_parte2') }}">Abrir Parte 2 →</a>
   </article>
@@ -61,16 +62,16 @@
   <article class="painel cartao-projeto">
     <div class="tag-etapa">PARTE 3</div>
     <h3>Análise Global de Toda a Liga</h3>
-    <p class="cartao-sub">Todos os 30 Times da NBA</p>
+    <p class="cartao-sub">Todos os 30 Times da NBA (2.238 jogos)</p>
     <p class="cartao-desc">
-      Mudança de estratégia: escala de partidas para o nível de franquias. Respostas empíricas
-      fundamentadas para as 6 perguntas essenciais do professor sobre a dinâmica do basquete.
+      Mudança de estratégia: de partidas individuais para perfis consolidados das 30 franquias.
+      Partes 1 e 2 replicadas na liga inteira + respostas empíricas às 6 perguntas do enunciado.
     </p>
     <ul class="lista-itens-curta">
-      <li>✓ Base integral de 30 equipes da NBA</li>
-      <li>✓ Resposta às 6 perguntas do enunciado</li>
-      <li>✓ Correlação PTS vs AST (r = 0,55)</li>
-      <li>✓ Identificação de arquétipos ofensivos/defensivos</li>
+      <li>✓ Base integral de 30 equipes com K = 2, 3, 4 e 5</li>
+      <li>✓ Benchmarking dos 5 algoritmos + 7 gráficos na liga</li>
+      <li>✓ Respostas dinâmicas às 6 perguntas (r = 0,50 PTS×AST)</li>
+      <li>✓ Explicação formal da mudança de estratégia</li>
     </ul>
     <a class="botao-principal" href="{{ url_for('relatorio.pagina_projeto2_parte3') }}">Abrir Parte 3 →</a>
   </article>
@@ -84,7 +85,7 @@
       <h2>Matriz de Avaliação de Requisitos do Projeto 2</h2>
       <p>Use esta tabela para validar de forma rápida e transparente cada item exigido no edital do Prof. Ryan Azevedo.</p>
     </div>
-    <span class="badge" style="color: var(--verde);">100% dos requisitos cobertos</span>
+    <span class="badge" style="color: var(--verde);">100% dos requisitos auditados</span>
   </div>
 
   <div class="tabela-rolavel" style="margin-top: 18px;">
@@ -103,49 +104,49 @@
         <tr class="inicio-grupo">
           <td><strong>Parte 1</strong></td>
           <td>Implementação K-Means (PTS, REB, AST, STL, BLK, PF, FG3M)</td>
-          <td>Algoritmo ajustado sobre as 7 métricas canônicas com StandardScaler nos 149 jogos dos Mavericks e Pacers.</td>
+          <td>Algoritmo ajustado sobre as 7 métricas canônicas com StandardScaler nos 149 jogos de Mavericks e Pacers.</td>
           <td><span class="status-badge ok">Atendido</span></td>
           <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_parte1') }}">Ir para Parte 1</a></td>
         </tr>
         <tr>
           <td>Parte 1</td>
-          <td>Escolha interativa de K (mínimo K = 2, 3 e 4)</td>
-          <td>Seletor reativo de K (K=2, 3, 4 e 5) e seletor de time (Todos, Mavericks, Pacers) com recálculo instantâneo.</td>
+          <td>Escolha interativa de K (mínimo K = 2, 3 e 4) e filtro de time/variável</td>
+          <td>Seletores reativos de Time, K (2, 3, 4, 5), Variável e Eixos do Scatter com recálculo instantâneo.</td>
           <td><span class="status-badge ok">Atendido</span></td>
-          <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_parte1') }}">Ver Seletor</a></td>
+          <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_parte1') }}">Ver Seletores</a></td>
         </tr>
         <tr>
           <td>Parte 1</td>
-          <td>Caracterização dos clusters (maior pontuação, assistências, rebotes, 3P, faltas, equilibrado)</td>
-          <td>Cards táticos calculam dinamicamente a maior pontuação, assistências, rebotes, triplas, faltas e perfil equilibrado.</td>
+          <td>Caracterização dos clusters (cards por cluster + 6 destaques táticos)</td>
+          <td>Cards descritivos de cada cluster (Cluster 1..K) + os 6 arquétipos exigidos (PTS, AST, REB, 3P, PF, equilibrado).</td>
           <td><span class="status-badge ok">Atendido</span></td>
           <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_parte1') }}#secao-perfis">Ver Perfis</a></td>
         </tr>
         <tr>
           <td>Parte 1</td>
           <td>Justificativas de hiperparâmetros (n_clusters, init, n_init, random_state)</td>
-          <td>Painel técnico dedicado com fundamentação teórica e empírica de cada parâmetro do K-Means.</td>
+          <td>Painel técnico com fundamentação formal de cada parâmetro do K-Means.</td>
           <td><span class="status-badge ok">Atendido</span></td>
           <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_parte1') }}#secao-hiperparametros">Ver Justificativas</a></td>
         </tr>
         <tr>
           <td>Parte 1</td>
-          <td>7 Gráficos Canônicos (Scatter, BoxPlot, Radar, Histograma, Linha temporal, Barras, Comparação de K)</td>
-          <td>Todos os 7 gráficos construídos com Chart.js, títulos, eixos rotulados, unidades e legendas padronizadas.</td>
+          <td>7 Gráficos Canônicos (Scatter, BoxPlot+Descritiva, Radar, Histograma, Linha, Barras, Comparação K)</td>
+          <td>Todos os 7 gráficos com título, eixos rotulados, unidades reais, legendas e tabela descritiva no BoxPlot.</td>
           <td><span class="status-badge ok">Atendido</span></td>
           <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_parte1') }}#secao-graficos">Ver 7 Gráficos</a></td>
         </tr>
         <tr>
           <td>Parte 1</td>
-          <td>Conclusão: Silhouette Score para cada K e justificativa de escolha</td>
-          <td>Cálculo do Silhouette Score, Inércia e DB para K=2, 3 e 4, com justificativa aprofundada da configuração K=3.</td>
+          <td>Conclusão: Silhouette Score de cada K (2, 3, 4), comparação e justificativa</td>
+          <td>Tabela + gráfico comparando K=2, 3 e 4 (Silhouette, WCSS, DB, CH) e justificativa dinâmica ancorada nos números.</td>
           <td><span class="status-badge ok">Atendido</span></td>
           <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_parte1') }}#secao-conclusao">Ver Conclusão</a></td>
         </tr>
         <tr>
           <td>Parte 1</td>
-          <td>Teoria do K-Means (Centroide, Distância Euclidiana, Atribuição, Recálculo, Convergência, Custo WCSS, Inicialização)</td>
-          <td>Seção teórica detalhada com conceitos e fórmulas matemáticas exatas de cada um dos 7 tópicos exigidos.</td>
+          <td>Teoria do K-Means (7 tópicos obrigatórios)</td>
+          <td>Centroide, Distância Euclidiana, Atribuição, Recálculo, Convergência, Custo WCSS e Inicialização com fórmulas HTML.</td>
           <td><span class="status-badge ok">Atendido</span></td>
           <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_teoria') }}">Ver Teoria K-Means</a></td>
         </tr>
@@ -153,22 +154,22 @@
         <!-- PARTE 2 -->
         <tr class="inicio-grupo">
           <td><strong>Parte 2</strong></td>
-          <td>Implementar 4 algoritmos adicionais (Hierarchical, DBSCAN, GMM, Spectral)</td>
-          <td>Implementados em Python com scikit-learn nos mesmos dados padronizados com hiperparâmetros justificados.</td>
+          <td>Replicar tudo da Parte 1 com Hierarchical, DBSCAN, GMM e Spectral</td>
+          <td>Os 4 algoritmos (+ K-Means) dispõem de todos os 7 gráficos, cards de clusters, 6 destaques, tabela descritiva e justificativa de hiperparâmetros.</td>
           <td><span class="status-badge ok">Atendido</span></td>
           <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_parte2') }}">Ir para Parte 2</a></td>
         </tr>
         <tr>
           <td>Parte 2</td>
-          <td>Comparação de todos os resultados obtidos (tabelas e gráficos para tomada de decisão)</td>
-          <td>Tabela comparativa padronizada com Silhouette, Davies-Bouldin, Calinski-Harabasz, contagens de ruído e gráficos de dispersão.</td>
+          <td>Comparação de todos os resultados obtidos para tomada de decisão</td>
+          <td>Tabela benchmarking padronizada + gráfico de Silhouette dos 5 modelos + síntese dinâmica fiel ao ranking calculado.</td>
           <td><span class="status-badge ok">Atendido</span></td>
-          <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_parte2') }}#secao-comparativo">Ver Tabela</a></td>
+          <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_parte2') }}#secao-comparativo">Ver Benchmarking</a></td>
         </tr>
         <tr>
           <td>Parte 2</td>
-          <td>Teoria de cada algoritmo (5 algoritmos com matemática)</td>
-          <td>Exposição matemática formal e conceitual de K-Means, Ward Hierarchical, DBSCAN, GMM e Spectral Clustering.</td>
+          <td>Teoria dos 5 algoritmos (básico + matemática)</td>
+          <td>Equações governantes formatadas em tipografia matemática limpa, pontos fortes e limitações dos 5 paradigmas.</td>
           <td><span class="status-badge ok">Atendido</span></td>
           <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_teoria') }}#secao-cinco-algoritmos">Ver Teoria dos 5</a></td>
         </tr>
@@ -176,22 +177,22 @@
         <!-- PARTE 3 -->
         <tr class="inicio-grupo">
           <td><strong>Parte 3</strong></td>
-          <td>Execução para todos os times do dataset (Liga completa NBA)</td>
-          <td>Base integral com os 30 times (2.238 jogos) processada com agregação multivariada por equipe.</td>
+          <td>Executar Partes 1 e 2 para todos os times do dataset (30 franquias NBA)</td>
+          <td>Base integral (2.238 jogos → 30 franquias) com K=2, 3, 4, 5, benchmarking dos 5 algoritmos e todos os 7 gráficos adaptados para equipes.</td>
           <td><span class="status-badge ok">Atendido</span></td>
           <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_parte3') }}">Ir para Parte 3</a></td>
         </tr>
         <tr>
           <td>Parte 3</td>
           <td>Mudança de estratégia com ênfase nos times</td>
-          <td>Foco nas franquias, mapeando arquétipos táticos da liga e segmentação em 4 perfis competitivos.</td>
+          <td>Bloco metodológico justificando a transição de observações (partidas → equipes) e tabela completa dos 30 times.</td>
           <td><span class="status-badge ok">Atendido</span></td>
-          <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_parte3') }}">Ver Análise da Liga</a></td>
+          <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_parte3') }}#secao-estrategia">Ver Estratégia</a></td>
         </tr>
         <tr>
           <td>Parte 3</td>
-          <td>Responder às 6 perguntas fundamentais do professor</td>
-          <td>Respostas analíticas textuais acompanhadas de dados, coeficientes de correlação (Pearson r=0,55) e tabela completa das equipes.</td>
+          <td>Responder às 6 perguntas fundamentais do enunciado</td>
+          <td>Respostas 100% dinâmicas com os grupos reais, correlação de Pearson calculada (r = 0,50) e equipes de destaque em rebotes.</td>
           <td><span class="status-badge ok">Atendido</span></td>
           <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto2_parte3') }}#secao-perguntas">Ver 6 Respostas</a></td>
         </tr>
@@ -199,24 +200,10 @@
         <!-- EXIGÊNCIAS MÍNIMAS -->
         <tr class="inicio-grupo">
           <td><strong>Geral</strong></td>
-          <td>Sistema web interativo em Python (Flask)</td>
-          <td>Aplicação web estruturada em arquitetura de camadas com Flask, Pandas e Scikit-Learn.</td>
+          <td>Sistema web interativo em Python (Flask), gráficos rotulados e tabelas padronizadas</td>
+          <td>Arquitetura em camadas (Flask, Pandas, Scikit-Learn), gráficos com título/eixos/unidades/legendas e 2 casas decimais em pt-BR.</td>
           <td><span class="status-badge ok">Atendido</span></td>
-          <td><span class="texto-suave">app.py</span></td>
-        </tr>
-        <tr>
-          <td>Geral</td>
-          <td>Gráficos com título, eixos rotulados, unidades e legendas</td>
-          <td>Todos os gráficos de barras, boxplot, dispersão, radar e histograma seguem o padrão visual estrito.</td>
-          <td><span class="status-badge ok">Atendido</span></td>
-          <td><span class="texto-suave">painel.js / estilos.css</span></td>
-        </tr>
-        <tr>
-          <td>Geral</td>
-          <td>Tabelas padronizadas (mesmas casas decimais e unidades)</td>
-          <td>Formatação uniforme em pt-BR com 2 casas decimais e unidades explícitas no cabeçalho ou legenda.</td>
-          <td><span class="status-badge ok">Atendido</span></td>
-          <td><span class="texto-suave">Padronização pt-BR</span></td>
+          <td><span class="texto-suave">app.py / README.md</span></td>
         </tr>
       </tbody>
     </table>
