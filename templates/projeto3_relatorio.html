@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block titulo %}Quadra Analítica | Projeto 3 — Relatório Técnico, Matemática e PCA{% endblock %}
+{% block conteudo %}
+<header class="cabecalho">
+  <div>
+    <p class="sobrelinha">PROJETO 3 · RELATÓRIO TÉCNICO E JUSTIFICATIVA</p>
+    <h1>Critérios Matemáticos, Feature Selection vs. PCA e Limitações</h1>
+    <p class="subtitulo">
+      Fundamentação formal de todas as técnicas independentes, distinção conceitual em relação à redução de
+      dimensionalidade (PCA) e análise crítica das limitações metodológicas encontradas.
+    </p>
+  </div>
+  <div class="status"><i></i> Documentação Técnica</div>
+</header>
+
+<nav class="abas-projeto2">
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_visao_geral') }}">📋 Visão Geral &amp; Rubrica</a>
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_metodos') }}">🎯 Módulos Individuais (8)</a>
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_hibrido') }}">🔀 Ranking Híbrido &amp; Times</a>
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_diagnostico') }}">🛡️ Diagnóstico (12 Riscos)</a>
+  <a class="aba-item ativa" href="{{ url_for('relatorio.pagina_projeto3_relatorio') }}">📐 Relatório Técnico &amp; PCA</a>
+</nav>
+
+<!-- 1. Critérios Matemáticos das 8 Técnicas -->
+<section class="painel secao-inferior" style="margin-top: 24px;">
+  <div class="cabecalho-painel">
+    <div>
+      <p class="sobrelinha">CRITÉRIOS MATEMÁTICOS UTILIZADOS</p>
+      <h2>Formulação Formal dos 8 Módulos Independentes</h2>
+      <p>Equação governante, objetivo e limitação principal de cada técnica de seleção de variáveis.</p>
+    </div>
+  </div>
+  <div class="grade-cartoes-texto" style="margin-top: 16px;">
+    {% for tec in relatorio.tecnicas_matematica %}
+    <article class="cartao-texto">
+      <h4>{{ tec.nome }}</h4>
+      <p class="cartao-sub">{{ tec.tipo }}</p>
+      <p class="cartao-paragrafo">{{ tec.resumo }}</p>
+      <div class="bloco-formula" style="margin: 10px 0;">
+        <div class="formula">{{ tec.formula_html | safe }}</div>
+      </div>
+      <dl>
+        <dt style="color: var(--laranja);">Principal limitação:</dt>
+        <dd>{{ tec.limitacao }}</dd>
+      </dl>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 2. Seleção de Variáveis vs. Redução de Dimensionalidade (PCA) -->
+<section class="painel secao-inferior">
+  <div class="cabecalho-painel">
+    <div>
+      <p class="sobrelinha">DISTINÇÃO CONCEITUAL EXIGIDA (PÁG. 5)</p>
+      <h2>{{ relatorio.selecao_vs_pca.titulo }}</h2>
+      <p>Por que PCA não substitui a seleção direta das variáveis originais do basquete.</p>
+    </div>
+  </div>
+  <div class="tabela-rolavel" style="margin-top: 14px;">
+    <table class="tabela-medida">
+      <thead>
+        <tr>
+          <th>Dimensão Analítica</th>
+          <th>Seleção de Variáveis (Feature Selection)</th>
+          <th>Redução de Dimensionalidade (PCA)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in relatorio.selecao_vs_pca.diferencas %}
+        <tr>
+          <td><strong>{{ d.dimensao }}</strong></td>
+          <td>{{ d.feature_selection }}</td>
+          <td>{{ d.pca }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3. Limitações Encontradas e Decisões Metodológicas -->
+<section class="painel secao-inferior">
+  <div class="cabecalho-painel">
+    <div>
+      <p class="sobrelinha">ANÁLISE CRÍTICA E TRANSPARÊNCIA</p>
+      <h2>Limitações Encontradas e Decisões Metodológicas</h2>
+    </div>
+  </div>
+  <div class="lista-cards-clusters" style="margin-top: 14px;">
+    {% for lim in relatorio.limitacoes %}
+    <article class="card-cluster-perfil" style="border-left-color: var(--laranja);">
+      <p style="margin: 0; font-size: 13px;">{{ lim }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

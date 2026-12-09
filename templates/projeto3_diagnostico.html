@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block titulo %}Quadra Analítica | Projeto 3 — Diagnóstico dos 12 Problemas e Tratamento{% endblock %}
+{% block bibliotecas %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4"></script>
+{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+  <div>
+    <p class="sobrelinha">PROJETO 3 · AUDITORIA E TRATAMENTO PRÉ-SELEÇÃO</p>
+    <h1>Diagnóstico dos 12 Riscos de Feature Selection</h1>
+    <p class="subtitulo">
+      Identificação empírica de variáveis redundantes, inadequadas ou problemáticas e explicação de como cada risco
+      foi tratado antes da seleção definitiva.
+    </p>
+  </div>
+  <div class="status"><i></i> 12 Verificações Ativas</div>
+</header>
+
+<nav class="abas-projeto2">
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_visao_geral') }}">📋 Visão Geral &amp; Rubrica</a>
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_metodos') }}">🎯 Módulos Individuais (8)</a>
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_hibrido') }}">🔀 Ranking Híbrido &amp; Times</a>
+  <a class="aba-item ativa" href="{{ url_for('relatorio.pagina_projeto3_diagnostico') }}">🛡️ Diagnóstico (12 Riscos)</a>
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_relatorio') }}">📐 Relatório Técnico &amp; PCA</a>
+</nav>
+
+<!-- Seletores -->
+<section class="controles painel controles-grade" style="margin-top: 24px;">
+  <div>
+    <label for="seletor-p3d-time">TIME</label>
+    <select id="seletor-p3d-time">
+      <optgroup label="Times do Grupo">
+        {% for t in times_grupo %}
+        <option value="{{ t }}" {% if t == 'Dallas Mavericks' %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </optgroup>
+      <optgroup label="Demais Times da Liga NBA">
+        {% for t in times_liga %}
+        <option value="{{ t }}">{{ t }}</option>
+        {% endfor %}
+      </optgroup>
+    </select>
+  </div>
+  <div>
+    <label for="seletor-p3d-alvo">VARIÁVEL ALVO (TARGET Y)</label>
+    <select id="seletor-p3d-alvo">
+      {% for a in alvos %}
+      <option value="{{ a.codigo }}" {% if a.codigo == 'PTS' %}selected{% endif %}>{{ a.codigo }} — {{ a.nome }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="seletor-p3d-modo">MODO DE TRATAMENTO (COMPARE AO VIVO)</label>
+    <select id="seletor-p3d-modo">
+      <option value="tratado" selected>Tratado padrão (remove IDs, W/L/WL e OREB/DREB)</option>
+      <option value="sem_leakage_estrito">Prevenção estrita de Data Leakage</option>
+      <option value="bruto">Bruto (mantém OREB+DREB+REB para demonstrar VIF→∞)</option>
+    </select>
+  </div>
+  <div class="nota-controle">
+    Alterne entre <strong>Bruto</strong>, <strong>Tratado</strong> e <strong>Prevenção estrita</strong> para visualizar o impacto real no VIF e no Data Leakage.
+  </div>
+</section>
+
+<!-- Tabela das Variáveis Problemáticas, Redundantes ou Inadequadas (Perguntas da Pág. 5) -->
+<section class="painel secao-inferior">
+  <div class="cabecalho-painel">
+    <div>
+      <p class="sobrelinha">RESPOSTA DIRETA AO ENUNCIADO</p>
+      <h2>Quais variáveis foram consideradas redundantes, inadequadas ou problemáticas? Como foram tratadas?</h2>
+      <p>Levantamento completo das exclusões obrigatórias, redundâncias lineares, colinearidades e riscos de leakage no recorte atual.</p>
+    </div>
+  </div>
+  <div class="tabela-rolavel" style="margin-top: 14px;">
+    <table class="tabela-medida">
+      <thead>
+        <tr>
+          <th>Variável(is)</th>
+          <th>Classificação do Problema</th>
+          <th>Por que é Problemática?</th>
+          <th>Como Foi Tratada Antes da Seleção</th>
+        </tr>
+      </thead>
+      <tbody id="p3d-tbody-problematicas">
+        <tr><td colspan="4">Carregando levantamento…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Gráfico de VIF das Preditoras Ativas -->
+<section class="painel secao-inferior">
+  <div class="cabecalho-painel">
+    <div>
+      <p class="sobrelinha">DIAGNÓSTICO VISUAL DE MULTICOLINEARIDADE</p>
+      <h2>Fator de Inflação de Variância (VIF) por Preditora</h2>
+      <p>Valores ≥ 5 indicam alerta; valores ≥ 10 indicam multicolinearidade crítica (teto visual em 100 para legibilidade).</p>
+    </div>
+  </div>
+  <div class="area-grafico area-alta">
+    <canvas id="grafico-p3d-vif"></canvas>
+  </div>
+</section>
+
+<!-- Checklist Completo dos 12 Riscos Exigidos na Página 5 -->
+<section class="painel secao-inferior">
+  <div class="cabecalho-painel">
+    <div>
+      <p class="sobrelinha">SEÇÃO "IMPORTANTE — SEMPRE VERIFIQUE" (PÁG. 5)</p>
+      <h2>Auditoria Empírica dos 12 Problemas de Seleção de Variáveis</h2>
+      <p>Verificação automática executada sobre o time e alvo selecionados.</p>
+    </div>
+  </div>
+  <div class="tabela-rolavel" style="margin-top: 14px;">
+    <table class="tabela-medida">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Problema Verificado</th>
+          <th>Status</th>
+          <th>Diagnóstico Empírico nos Dados</th>
+          <th>Tratamento / Mitigação Aplicada</th>
+        </tr>
+      </thead>
+      <tbody id="p3d-tbody-12">
+        <tr><td colspan="5">Executando auditoria dos 12 itens…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
