@@ -10,6 +10,7 @@ from configuracao import Configuracao
 from infraestrutura.repositorio_dados import RepositorioDados
 from servicos.servico_relatorio import ServicoRelatorio
 from servicos.servico_projeto2 import ServicoProjeto2
+from servicos.servico_projeto3 import ServicoProjeto3
 from web.erros import registrar_tratamento_de_erros
 from web.rotas import criar_blueprint
 
@@ -29,7 +30,8 @@ def criar_aplicacao(configuracao: Configuracao | None = None) -> Flask:
     )
     servico = ServicoRelatorio(repositorio)
     servico_p2 = ServicoProjeto2(repositorio)
-    aplicacao.register_blueprint(criar_blueprint(servico, servico_p2))
+    servico_p3 = ServicoProjeto3(repositorio)
+    aplicacao.register_blueprint(criar_blueprint(servico, servico_p2, servico_p3))
     registrar_tratamento_de_erros(aplicacao)
     _registrar_protecoes_http(aplicacao)
     return aplicacao
