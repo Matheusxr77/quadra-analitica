@@ -834,6 +834,7 @@ function configurarFiltroMenuProjetos() {
   const botoes = document.querySelectorAll(".btn-filtro-proj");
   const menuP1 = document.getElementById("menu-projeto-1");
   const menuP2 = document.getElementById("menu-projeto-2");
+  const menuP3 = document.getElementById("menu-projeto-3");
   if (!botoes.length || !menuP1 || !menuP2) return;
 
   function aplicarFiltro(alvo, salvar = true) {
@@ -841,15 +842,27 @@ function configurarFiltroMenuProjetos() {
       btn.classList.toggle("ativo", btn.getAttribute("data-alvo") === alvo);
     });
 
+    const mostrar = (el, visivel) => {
+      if (!el) return;
+      el.classList.toggle("ocultar-bloco-menu", !visivel);
+    };
+
     if (alvo === "p1") {
-      menuP1.classList.remove("ocultar-bloco-menu");
-      menuP2.classList.add("ocultar-bloco-menu");
+      mostrar(menuP1, true);
+      mostrar(menuP2, false);
+      mostrar(menuP3, false);
     } else if (alvo === "p2") {
-      menuP1.classList.add("ocultar-bloco-menu");
-      menuP2.classList.remove("ocultar-bloco-menu");
+      mostrar(menuP1, false);
+      mostrar(menuP2, true);
+      mostrar(menuP3, false);
+    } else if (alvo === "p3") {
+      mostrar(menuP1, false);
+      mostrar(menuP2, false);
+      mostrar(menuP3, true);
     } else {
-      menuP1.classList.remove("ocultar-bloco-menu");
-      menuP2.classList.remove("ocultar-bloco-menu");
+      mostrar(menuP1, true);
+      mostrar(menuP2, true);
+      mostrar(menuP3, true);
     }
 
     if (salvar) {
@@ -866,7 +879,9 @@ function configurarFiltroMenuProjetos() {
   let salvo = null;
   try { salvo = localStorage.getItem("quadra_filtro_projeto"); } catch (e) {}
 
-  if (window.location.pathname.startsWith("/projeto2")) {
+  if (window.location.pathname.startsWith("/projeto3")) {
+    aplicarFiltro(salvo === "todos" ? "todos" : "p3", false);
+  } else if (window.location.pathname.startsWith("/projeto2")) {
     aplicarFiltro(salvo === "todos" ? "todos" : "p2", false);
   } else if (salvo) {
     aplicarFiltro(salvo, false);
@@ -1677,8 +1692,548 @@ async function carregarProjeto2Parte3() {
   atualizar();
 }
 
-// Inicializações do Projeto 2
+// Inicializações dos Projetos 2 e 3
 configurarFiltroMenuProjetos();
 carregarProjeto2Parte1();
 carregarProjeto2Parte2();
 carregarProjeto2Parte3();
+
+// ===========================================================================
+// PROJETO 3: SELEÇÃO DE VARIÁVEIS INDEPENDENTES (FEATURE SELECTION)
+// ===========================================================================
+
+function badgeFaixaTopP3(faixa) {
+  if (faixa === "Top 3") return '<span class="status-badge badge-top3">Top 3</span>';
+  if (faixa === "Top 5") return '<span class="status-badge badge-top5">Top 5</span>';
+  if (faixa === "Top 10") return '<span class="status-badge badge-top10">Top 10</span>';
+  return '<span class="status-badge badge-fora">Fora Top 10</span>';
+}
+
+function corFaixaTopP3(faixa) {
+  if (faixa === "Top 3") return "#64d9a0";
+  if (faixa === "Top 5") return "#55b6ff";
+  if (faixa === "Top 10") return "#ffad66";
+  return "#5c6f84";
+}
+
+function badgeStatusDiagnosticoP3(status) {
+  const s = (status || "").toLowerCase();
+  if (s === "controlado" || s === "tratado" || s === "mitigado") {
+    return `<span class="status-badge ok">${escaparHtml(status)}</span>`;
+  }
+  return `<span class="status-badge alerta">${escaparHtml(status)}</span>`;
+}
+
+// ---------------------------------------------------------------------------
+// Projeto 3 — Módulos Individuais (/projeto3/metodos)
+// ---------------------------------------------------------------------------
+
+async function carregarProjeto3Metodos() {
+  const selTime = document.getElementById("seletor-p3m-time");
+  const selAlvo = document.getElementById("seletor-p3m-alvo");
+  const selMod = document.getElementById("seletor-p3m-modulo");
+  const selTop = document.getElementById("seletor-p3m-top");
+  const selModo = document.getElementById("seletor-p3m-modo");
+  if (!selTime || !selAlvo || !selMod) return;
+
+  let cacheChave = null;
+  let cacheDados = null;
+
+  function renderizarModuloAtivo() {
+    if (!cacheDados) return;
+    const modId = selMod.value;
+    const limite = parseInt(selTop ? selTop.value : "10", 10) || 10;
+    const mod = cacheDados.modulos[modId];
+    if (!mod) return;
+
+    document.querySelectorAll(".p3m-nome-curto").forEach((el) => { el.textContent = mod.nome; });
+    const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    setTxt("p3m-top3", mod.top_3.join(" · "));
+    setTxt("p3m-top5", mod.top_5.join(" · "));
+    setTxt("p3m-top10", mod.top_10.join(" · "));
+    setTxt("p3m-detalhe-amostra", `${cacheDados.time_selecionado} · Alvo ${cacheDados.alvo} · n = ${cacheDados.n_observacoes} jogos · ${cacheDados.n_variaveis_independentes} preditoras`);
+    setTxt("p3m-categoria-modulo", mod.categoria.toUpperCase());
+    setTxt("p3m-titulo-modulo", `${mod.nome} — Alvo ${cacheDados.alvo} (${cacheDados.time_selecionado})`);
+    setTxt("p3m-subtitulo-modulo", `Métrica: ${mod.metrica_nome} (${mod.metrica_unidade}) · Critério: ${mod.direcao_melhor}`);
+    setTxt("p3m-interpretacao", mod.interpretacao);
+
+    const notaEl = document.getElementById("p3m-nota-tratamento");
+    if (notaEl) {
+      const rem = cacheDados.removidas_neste_modo || [];
+      notaEl.innerHTML = `<span>PRÉ-SELEÇÃO:</span> Modo <strong>${escaparHtml(cacheDados.modo_tratamento)}</strong> — ${
+        rem.length > 0
+          ? `variáveis removidas antes do cálculo: ${rem.map((r) => escaparHtml(r.variavel)).join(", ")}.`
+          : "todas as estatísticas de jogo disponíveis mantidas (IDs e W/L/WL sempre excluídos)."
+      }`;
+    }
+
+    const itensVisiveis = mod.ranking.slice(0, limite);
+
+    // Gráfico horizontal padronizado do módulo
+    const elCanvas = document.getElementById("grafico-p3m-modulo");
+    if (elCanvas && typeof Chart !== "undefined") {
+      destruirGrafico("p3m_modulo");
+      const usarValorBruto = modId === "pearson" || modId === "spearman" || modId === "lasso" || modId === "permutation" || modId === "vif";
+      const dadosBarra = itensVisiveis.map((r) => {
+        if (modId === "vif") return Math.min(r.valor_metrica, 100);
+        if (modId === "pvalue") return r.score;
+        return usarValorBruto ? r.valor_metrica : r.score;
+      });
+      const coresBarra = itensVisiveis.map((r) => {
+        if (modId === "vif") {
+          if (r.valor_metrica >= 10) return "#ff6b6b";
+          if (r.valor_metrica >= 5) return "#ffad66";
+          return "#64d9a0";
+        }
+        return corFaixaTopP3(r.faixa_top);
+      });
+
+      graficos.p3m_modulo = new Chart(elCanvas, {
+        type: "bar",
+        data: {
+          labels: itensVisiveis.map((r) => `${r.posicao}º ${r.variavel}`),
+          datasets: [{
+            label: `${mod.metrica_nome} (${mod.metrica_unidade})`,
+            data: dadosBarra,
+            backgroundColor: coresBarra,
+            borderRadius: 5,
+          }],
+        },
+        options: {
+          indexAxis: "y",
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              ticks: { color: "#8998aa" },
+              grid: { color: "#263546" },
+              title: { display: true, text: `${mod.metrica_nome} (${mod.metrica_unidade})`, color: "#8998aa" },
+            },
+            y: {
+              ticks: { color: "#cbd6e1" },
+              grid: { display: false },
+              title: { display: true, text: "Variáveis Independentes (Posição no Ranking)", color: "#8998aa" },
+            },
+          },
+          plugins: {
+            title: {
+              display: true,
+              text: `${mod.nome} — ${cacheDados.time_selecionado} (Alvo: ${cacheDados.alvo})`,
+              color: "#e6edf5",
+              font: { size: 13, weight: "600" },
+            },
+            legend: { display: true, labels: { color: "#cbd6e1" } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const item = itensVisiveis[ctx.dataIndex];
+                  return `${item.variavel} (${item.nome}): ${formatar(item.valor_metrica, 4)} · ${item.classificacao}`;
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    // Tabela padronizada do ranking individual
+    const thead = document.getElementById("p3m-thead-ranking");
+    const tbody = document.getElementById("p3m-tbody-ranking");
+    if (thead && tbody) {
+      let cabAux = "";
+      if (modId === "pearson") cabAux = '<th class="num">R²</th><th class="num">p-value</th>';
+      else if (modId === "spearman") cabAux = '<th class="num">p-value</th><th class="num">|ρ − r|</th>';
+      else if (modId === "pvalue") cabAux = '<th class="num">Estatística t</th><th class="num">β Padronizado</th>';
+      else if (modId === "vif") cabAux = '<th class="num">R² Auxiliar</th><th class="num">Tolerância (1/VIF)</th>';
+      else if (modId === "mutual_information") cabAux = '<th class="num">Participação (%)</th><th class="num">Pearson (ref.)</th>';
+      else if (modId === "random_forest") cabAux = '<th class="num">Importância (%)</th>';
+      else if (modId === "lasso") cabAux = '<th class="num">|β|</th>';
+      else if (modId === "permutation") cabAux = '<th class="num">± DP (15 rep.)</th>';
+
+      const tituloColPrincipal = modId === "pvalue" ? "p-value (OLS)" : mod.metrica_nome;
+      thead.innerHTML = `<tr>
+        <th class="num">Pos.</th><th>Variável</th><th>Corte</th>
+        <th class="num">${escaparHtml(tituloColPrincipal)}</th>${cabAux}<th>Classificação</th>
+      </tr>`;
+
+      tbody.innerHTML = itensVisiveis.map((r) => {
+        let celAux = "";
+        if (modId === "pearson") celAux = `<td class="num">${formatar(r.r_quadrado, 4)}</td><td class="num">${formatar(r.p_value, 4)}</td>`;
+        else if (modId === "spearman") celAux = `<td class="num">${formatar(r.p_value, 4)}</td><td class="num">${formatar(r.diferenca_pearson, 4)}</td>`;
+        else if (modId === "pvalue") celAux = `<td class="num">${formatar(r.t_stat, 4)}</td><td class="num">${formatar(r.beta_padronizado, 4)}</td>`;
+        else if (modId === "vif") celAux = `<td class="num">${formatar(r.r2_auxiliar, 4)}</td><td class="num">${formatar(r.tolerancia, 4)}</td>`;
+        else if (modId === "mutual_information") celAux = `<td class="num">${formatar(r.participacao_pct, 2)}%</td><td class="num">${formatar(r.pearson_ref, 4)}</td>`;
+        else if (modId === "random_forest") celAux = `<td class="num">${formatar(r.importancia_pct, 2)}%</td>`;
+        else if (modId === "lasso") celAux = `<td class="num">${formatar(r.score, 4)}</td>`;
+        else if (modId === "permutation") celAux = `<td class="num">${formatar(r.desvio_padrao, 4)}</td>`;
+
+        const casasPrincipal = modId === "vif" ? 2 : 4;
+        return `<tr>
+          <td class="num"><strong>${r.posicao}º</strong></td>
+          <td><strong>${escaparHtml(r.variavel)}</strong> <small class="unidade">${escaparHtml(r.nome)} (${escaparHtml(r.unidade)})</small></td>
+          <td>${badgeFaixaTopP3(r.faixa_top)}</td>
+          <td class="num"><strong>${formatar(r.valor_metrica, casasPrincipal)}</strong></td>
+          ${celAux}
+          <td>${escaparHtml(r.classificacao)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    // Tabela de critérios internos da técnica (exigência pág. 5)
+    const tbodyCrit = document.getElementById("p3m-tbody-criterios");
+    if (tbodyCrit && mod.criterios) {
+      tbodyCrit.innerHTML = mod.criterios.map((c) => `
+        <tr>
+          <td><strong>${escaparHtml(c.faixa)}</strong></td>
+          <td><code>${escaparHtml(c.criterio)}</code></td>
+          <td>${escaparHtml(c.significado)}</td>
+        </tr>
+      `).join("");
+    }
+
+    // Tabela consolidada dos 8 módulos (Top 3, Top 5, Top 10)
+    const tbodyTodos = document.getElementById("p3m-tbody-todos-modulos");
+    if (tbodyTodos) {
+      tbodyTodos.innerHTML = cacheDados.ordem_modulos.map((id) => {
+        const m = cacheDados.modulos[id];
+        return `
+          <tr class="${id === modId ? "linha-destacada" : ""}">
+            <td><strong>${escaparHtml(m.nome)}</strong></td>
+            <td><span class="status-badge badge-top3">${escaparHtml(m.top_3.join(", "))}</span></td>
+            <td>${escaparHtml(m.top_5.join(", "))}</td>
+            <td style="font-size: 11px; color: var(--mudo);">${escaparHtml(m.top_10.join(", "))}</td>
+            <td><button type="button" class="link-acao btn-selecionar-mod-p3" data-mod="${escaparHtml(id)}">Auditar</button></td>
+          </tr>
+        `;
+      }).join("");
+      tbodyTodos.querySelectorAll(".btn-selecionar-mod-p3").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selMod.value = btn.getAttribute("data-mod");
+          renderizarModuloAtivo();
+          window.scrollTo({ top: 180, behavior: "smooth" });
+        });
+      });
+    }
+  }
+
+  async function atualizar() {
+    const time = selTime.value;
+    const alvo = selAlvo.value;
+    const modo = selModo ? selModo.value : "tratado";
+    const chave = `${time}|${alvo}|${modo}`;
+    if (chave !== cacheChave) {
+      cacheDados = await fetch(
+        `/api/projeto3/analise?time=${encodeURIComponent(time)}&alvo=${encodeURIComponent(alvo)}&modo=${encodeURIComponent(modo)}`
+      ).then((r) => r.json());
+      cacheChave = chave;
+    }
+    renderizarModuloAtivo();
+  }
+
+  selTime.addEventListener("change", atualizar);
+  selAlvo.addEventListener("change", atualizar);
+  selMod.addEventListener("change", renderizarModuloAtivo);
+  if (selTop) selTop.addEventListener("change", renderizarModuloAtivo);
+  if (selModo) selModo.addEventListener("change", atualizar);
+  atualizar();
+}
+
+// ---------------------------------------------------------------------------
+// Projeto 3 — Ranking Híbrido & Comparação entre Times (/projeto3/hibrido)
+// ---------------------------------------------------------------------------
+
+async function carregarProjeto3Hibrido() {
+  const selTime = document.getElementById("seletor-p3h-time");
+  const selTimeB = document.getElementById("seletor-p3h-time-b");
+  const selAlvo = document.getElementById("seletor-p3h-alvo");
+  const selTop = document.getElementById("seletor-p3h-top");
+  const selModo = document.getElementById("seletor-p3h-modo");
+  const containerCb = document.getElementById("container-checkboxes-hibrido");
+  if (!selTime || !selAlvo || !containerCb) return;
+
+  function obterMetodosMarcados() {
+    const checks = Array.from(containerCb.querySelectorAll('input[name="metodo-hibrido"]:checked'));
+    return checks.map((c) => c.value);
+  }
+
+  async function atualizar() {
+    let metodos = obterMetodosMarcados();
+    if (metodos.length === 0) {
+      const primeiro = containerCb.querySelector('input[name="metodo-hibrido"]');
+      if (primeiro) {
+        primeiro.checked = true;
+        metodos = [primeiro.value];
+      }
+    }
+
+    const time = selTime.value;
+    const timeB = selTimeB ? selTimeB.value : "";
+    const alvo = selAlvo.value;
+    const modo = selModo ? selModo.value : "tratado";
+    const limite = parseInt(selTop ? selTop.value : "10", 10) || 10;
+
+    const url = `/api/projeto3/hibrido?time=${encodeURIComponent(time)}&alvo=${encodeURIComponent(alvo)}&modo=${encodeURIComponent(modo)}&metodos=${encodeURIComponent(metodos.join(","))}&time_comparacao=${encodeURIComponent(timeB)}`;
+    const res = await fetch(url).then((r) => r.json());
+    const hib = res.hibrido;
+    const comp = res.comparativo_times;
+
+    const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    setTxt("p3h-top3", hib.top_3.join(" · "));
+    setTxt("p3h-top5", hib.top_5.join(" · "));
+    setTxt("p3h-top10", hib.top_10.join(" · "));
+    setTxt("p3h-detalhe-metodos", `${hib.metodos_selecionados.length} método(s) combinados · ${time} · Alvo ${alvo}`);
+    setTxt("p3h-interpretacao", hib.interpretacao);
+
+    const visiveis = hib.ranking.slice(0, limite);
+
+    // Tabela de posições por método (modelo da pág. 5)
+    const thead = document.getElementById("p3h-thead-matriz");
+    const tbody = document.getElementById("p3h-tbody-matriz");
+    if (thead && tbody) {
+      const colsMetodos = hib.metodos_selecionados.map((m) => `<th class="num">${escaparHtml(hib.nomes_metodos[m])}</th>`).join("");
+      thead.innerHTML = `<tr>
+        <th class="num">Rank Híbrido</th><th>Variável</th><th>Corte</th>
+        ${colsMetodos}
+        <th class="num">Média Ranks</th><th class="num">Score Borda (0–100)</th><th>Consenso</th>
+      </tr>`;
+
+      tbody.innerHTML = visiveis.map((r) => {
+        const celsPos = hib.metodos_selecionados.map((m) => {
+          const p = r.posicoes_por_metodo[m];
+          const destaque = p <= 3 ? 'style="color: var(--verde); font-weight: 700;"' : "";
+          return `<td class="num" ${destaque}>${p}º</td>`;
+        }).join("");
+        return `<tr>
+          <td class="num"><strong>${r.posicao}º</strong></td>
+          <td><strong>${escaparHtml(r.variavel)}</strong> <small class="unidade">${escaparHtml(r.nome)}</small></td>
+          <td>${badgeFaixaTopP3(r.faixa_top)}</td>
+          ${celsPos}
+          <td class="num">${formatar(r.media_rank, 2)}</td>
+          <td class="num"><strong>${formatar(r.score, 2)}</strong></td>
+          <td>${escaparHtml(r.consenso)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    // Gráfico do Ranking Híbrido
+    const elGraf = document.getElementById("grafico-p3h-hibrido");
+    if (elGraf && typeof Chart !== "undefined") {
+      destruirGrafico("p3h_hibrido");
+      graficos.p3h_hibrido = new Chart(elGraf, {
+        type: "bar",
+        data: {
+          labels: visiveis.map((r) => `${r.posicao}º ${r.variavel}`),
+          datasets: [{
+            label: "Score Híbrido Borda (0 a 100 pontos)",
+            data: visiveis.map((r) => r.score),
+            backgroundColor: visiveis.map((r) => corFaixaTopP3(r.faixa_top)),
+            borderRadius: 5,
+          }],
+        },
+        options: {
+          indexAxis: "y",
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              ticks: { color: "#8998aa" },
+              grid: { color: "#263546" },
+              title: { display: true, text: "Score Híbrido Normalizado (pontos de 0 a 100)", color: "#8998aa" },
+            },
+            y: {
+              ticks: { color: "#cbd6e1" },
+              grid: { display: false },
+              title: { display: true, text: "Variáveis Independentes (Posição Consenso)", color: "#8998aa" },
+            },
+          },
+          plugins: {
+            title: {
+              display: true,
+              text: `Ranking Híbrido — ${time} (Alvo: ${alvo}, ${hib.metodos_selecionados.length} métodos)`,
+              color: "#e6edf5",
+              font: { size: 13, weight: "600" },
+            },
+            legend: { display: true, labels: { color: "#cbd6e1" } },
+          },
+        },
+      });
+    }
+
+    // Tabela de critérios do Ranking Híbrido
+    const tbodyCrit = document.getElementById("p3h-tbody-criterios");
+    if (tbodyCrit && hib.criterios) {
+      tbodyCrit.innerHTML = hib.criterios.map((c) => `
+        <tr><td><strong>${escaparHtml(c.faixa)}</strong></td><td><code>${escaparHtml(c.criterio)}</code></td><td>${escaparHtml(c.significado)}</td></tr>
+      `).join("");
+    }
+
+    // Seção OBS-2: Comparação entre dois times para o mesmo Target
+    if (comp) {
+      setTxt("p3h-titulo-obs2", `${comp.time_a} vs. ${comp.time_b} — Mesmo Alvo (${comp.alvo})`);
+      setTxt("p3h-badge-jaccard", `Similaridade Jaccard (Top 5): ${formatar(comp.jaccard_top5, 2)}`);
+      setTxt("p3h-texto-obs2", comp.interpretacao);
+      setTxt("p3h-col-time-a", `${comp.time_a} (Pos / Score)`);
+      setTxt("p3h-col-time-b", `${comp.time_b} (Pos / Score)`);
+
+      const tbodyObs = document.getElementById("p3h-tbody-obs2");
+      if (tbodyObs) {
+        tbodyObs.innerHTML = comp.tabela_comparativa.map((row) => `
+          <tr>
+            <td><strong>${escaparHtml(row.variavel)}</strong> <small class="unidade">${escaparHtml(row.nome)}</small></td>
+            <td class="num">${row.pos_time_a ? `${row.pos_time_a}º (${formatar(row.score_time_a, 1)})` : "—"}</td>
+            <td class="num">${row.pos_time_b ? `${row.pos_time_b}º (${formatar(row.score_time_b, 1)})` : "—"}</td>
+            <td class="num">${row.diferenca_posicao === null ? "—" : (row.diferenca_posicao === 0 ? "0" : `${row.diferenca_posicao > 0 ? "+" : ""}${row.diferenca_posicao}`)}</td>
+          </tr>
+        `).join("");
+      }
+
+      const elCompGraf = document.getElementById("grafico-p3h-comparacao-times");
+      if (elCompGraf && typeof Chart !== "undefined") {
+        destruirGrafico("p3h_obs2");
+        graficos.p3h_obs2 = new Chart(elCompGraf, {
+          type: "bar",
+          data: {
+            labels: comp.tabela_comparativa.map((r) => r.variavel),
+            datasets: [
+              {
+                label: `${comp.time_a} (Score Híbrido 0–100)`,
+                data: comp.tabela_comparativa.map((r) => r.score_time_a || 0),
+                backgroundColor: "#55b6ff",
+                borderRadius: 4,
+              },
+              {
+                label: `${comp.time_b} (Score Híbrido 0–100)`,
+                data: comp.tabela_comparativa.map((r) => r.score_time_b || 0),
+                backgroundColor: "#ffad66",
+                borderRadius: 4,
+              },
+            ],
+          },
+          options: opcoesPadrao({
+            titulo: `Score Híbrido por Variável: ${comp.time_a} vs. ${comp.time_b} (Alvo: ${comp.alvo})`,
+            eixoX: "Variáveis Independentes Candidatas",
+            eixoY: "Score Híbrido (0 a 100 pontos)",
+            beginAtZero: true,
+          }),
+        });
+      }
+    }
+  }
+
+  selTime.addEventListener("change", atualizar);
+  if (selTimeB) selTimeB.addEventListener("change", atualizar);
+  selAlvo.addEventListener("change", atualizar);
+  if (selTop) selTop.addEventListener("change", atualizar);
+  if (selModo) selModo.addEventListener("change", atualizar);
+  containerCb.addEventListener("change", atualizar);
+  atualizar();
+}
+
+// ---------------------------------------------------------------------------
+// Projeto 3 — Diagnóstico dos 12 Riscos (/projeto3/diagnostico)
+// ---------------------------------------------------------------------------
+
+async function carregarProjeto3Diagnostico() {
+  const selTime = document.getElementById("seletor-p3d-time");
+  const selAlvo = document.getElementById("seletor-p3d-alvo");
+  const selModo = document.getElementById("seletor-p3d-modo");
+  if (!selTime || !selAlvo) return;
+
+  async function atualizar() {
+    const time = selTime.value;
+    const alvo = selAlvo.value;
+    const modo = selModo ? selModo.value : "tratado";
+
+    const res = await fetch(
+      `/api/projeto3/analise?time=${encodeURIComponent(time)}&alvo=${encodeURIComponent(alvo)}&modo=${encodeURIComponent(modo)}`
+    ).then((r) => r.json());
+    const diag = res.diagnostico;
+    const vifMod = res.modulos.vif;
+
+    const tbodyProb = document.getElementById("p3d-tbody-problematicas");
+    if (tbodyProb && diag.variaveis_problematicas) {
+      tbodyProb.innerHTML = diag.variaveis_problematicas.map((v) => `
+        <tr>
+          <td><strong>${escaparHtml(v.variavel)}</strong></td>
+          <td><span class="status-badge alerta">${escaparHtml(v.problema)}</span></td>
+          <td>${escaparHtml(v.motivo)}</td>
+          <td>${escaparHtml(v.tratamento)}</td>
+        </tr>
+      `).join("");
+    }
+
+    const tbody12 = document.getElementById("p3d-tbody-12");
+    if (tbody12 && diag.verificacoes_12) {
+      tbody12.innerHTML = diag.verificacoes_12.map((item) => `
+        <tr>
+          <td class="num"><strong>${escaparHtml(item.numero)}</strong></td>
+          <td><strong>${escaparHtml(item.problema)}</strong></td>
+          <td>${badgeStatusDiagnosticoP3(item.status)}</td>
+          <td>${escaparHtml(item.diagnostico)}</td>
+          <td>${escaparHtml(item.tratamento)}</td>
+        </tr>
+      `).join("");
+    }
+
+    const elVif = document.getElementById("grafico-p3d-vif");
+    if (elVif && typeof Chart !== "undefined" && vifMod) {
+      destruirGrafico("p3d_vif");
+      const ordenado = [...vifMod.ranking].reverse(); // Maior VIF no topo para destacar riscos
+      graficos.p3d_vif = new Chart(elVif, {
+        type: "bar",
+        data: {
+          labels: ordenado.map((r) => `${r.variavel} (${r.nome})`),
+          datasets: [{
+            label: "VIF (Fator de Inflação de Variância — teto visual em 100)",
+            data: ordenado.map((r) => Math.min(r.valor_metrica, 100)),
+            backgroundColor: ordenado.map((r) => (r.valor_metrica >= 10 ? "#ff6b6b" : (r.valor_metrica >= 5 ? "#ffad66" : "#64d9a0"))),
+            borderRadius: 5,
+          }],
+        },
+        options: {
+          indexAxis: "y",
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { color: "#8998aa" },
+              grid: { color: "#263546" },
+              title: { display: true, text: "VIF (adimensional: < 5 ideal · 5–10 alerta · ≥ 10 crítico)", color: "#8998aa" },
+            },
+            y: {
+              ticks: { color: "#cbd6e1" },
+              grid: { display: false },
+              title: { display: true, text: "Variáveis Independentes Ativas", color: "#8998aa" },
+            },
+          },
+          plugins: {
+            title: {
+              display: true,
+              text: `Diagnóstico de Multicolinearidade (VIF) — ${time} · Alvo ${alvo} · Modo ${modo}`,
+              color: "#e6edf5",
+              font: { size: 13, weight: "600" },
+            },
+            legend: { display: true, labels: { color: "#cbd6e1" } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const r = ordenado[ctx.dataIndex];
+                  return `VIF = ${formatar(r.valor_metrica, 2)} | R² aux = ${formatar(r.r2_auxiliar, 4)} | ${r.classificacao}`;
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+  }
+
+  selTime.addEventListener("change", atualizar);
+  selAlvo.addEventListener("change", atualizar);
+  if (selModo) selModo.addEventListener("change", atualizar);
+  atualizar();
+}
+
+carregarProjeto3Metodos();
+carregarProjeto3Hibrido();
+carregarProjeto3Diagnostico();

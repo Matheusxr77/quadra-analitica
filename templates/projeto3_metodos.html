@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block titulo %}Quadra Analítica | Projeto 3 — Módulos Independentes de Seleção{% endblock %}
+{% block bibliotecas %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4"></script>
+{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+  <div>
+    <p class="sobrelinha">PROJETO 3 · MÓDULOS INDEPENDENTES</p>
+    <h1>Ranking Individual por Técnica (Top 3, Top 5 e Top 10)</h1>
+    <p class="subtitulo">
+      Escolha o <strong>time</strong>, a <strong>variável alvo (Target)</strong> e o <strong>módulo independente</strong>
+      para auditar as variáveis independentes selecionadas, seus critérios internos e interpretação crítica.
+    </p>
+  </div>
+  <div class="status" id="badge-status-p3m"><i></i> 8 Módulos Prontos</div>
+</header>
+
+<nav class="abas-projeto2">
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_visao_geral') }}">📋 Visão Geral &amp; Rubrica</a>
+  <a class="aba-item ativa" href="{{ url_for('relatorio.pagina_projeto3_metodos') }}">🎯 Módulos Individuais (8)</a>
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_hibrido') }}">🔀 Ranking Híbrido &amp; Times</a>
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_diagnostico') }}">🛡️ Diagnóstico (12 Riscos)</a>
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_relatorio') }}">📐 Relatório Técnico &amp; PCA</a>
+</nav>
+
+<!-- Seletores Interativos -->
+<section class="controles painel controles-grade-5" style="margin-top: 24px;">
+  <div>
+    <label for="seletor-p3m-time">TIME</label>
+    <select id="seletor-p3m-time">
+      <optgroup label="Times do Grupo">
+        {% for t in times_grupo %}
+        <option value="{{ t }}" {% if t == 'Dallas Mavericks' %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </optgroup>
+      <optgroup label="Demais Times da Liga NBA">
+        {% for t in times_liga %}
+        <option value="{{ t }}">{{ t }}</option>
+        {% endfor %}
+      </optgroup>
+    </select>
+  </div>
+  <div>
+    <label for="seletor-p3m-alvo">VARIÁVEL ALVO (TARGET Y)</label>
+    <select id="seletor-p3m-alvo">
+      {% for a in alvos %}
+      <option value="{{ a.codigo }}" {% if a.codigo == 'PTS' %}selected{% endif %}>{{ a.codigo }} — {{ a.nome }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="seletor-p3m-modulo">MÓDULO INDEPENDENTE</label>
+    <select id="seletor-p3m-modulo">
+      {% for m in modulos_lista %}
+      <option value="{{ m.id }}">{{ m.nome }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="seletor-p3m-top">CORTE DE EXIBIÇÃO</label>
+    <select id="seletor-p3m-top">
+      <option value="3">Top 3 variáveis</option>
+      <option value="5">Top 5 variáveis</option>
+      <option value="10" selected>Top 10 variáveis</option>
+      <option value="99">Todas as variáveis</option>
+    </select>
+  </div>
+  <div>
+    <label for="seletor-p3m-modo">TRATAMENTO PRÉ-SELEÇÃO</label>
+    <select id="seletor-p3m-modo">
+      <option value="tratado" selected>Tratado padrão (sem OREB/DREB redundantes)</option>
+      <option value="sem_leakage_estrito">Prevenção estrita de Data Leakage</option>
+      <option value="bruto">Bruto (com OREB/DREB para ver VIF→∞)</option>
+    </select>
+  </div>
+</section>
+
+<!-- Cards de Resumo: Top 3, Top 5, Top 10 do Módulo Selecionado -->
+<section class="grade-tres" style="margin-top: 20px;">
+  <article class="cartao" style="border-left: 3px solid var(--verde);">
+    <div class="rotulo">TOP 3 VARIÁVEIS (<span class="p3m-nome-curto">Pearson</span>)</div>
+    <div class="valor" style="font-size: 18px;" id="p3m-top3">—</div>
+    <div class="detalhe">Prioridade máxima para o modelo</div>
+  </article>
+  <article class="cartao" style="border-left: 3px solid var(--azul);">
+    <div class="rotulo">TOP 5 VARIÁVEIS</div>
+    <div class="valor" style="font-size: 16px;" id="p3m-top5">—</div>
+    <div class="detalhe">Conjunto compacto recomendado</div>
+  </article>
+  <article class="cartao" style="border-left: 3px solid var(--laranja);">
+    <div class="rotulo">TOP 10 VARIÁVEIS</div>
+    <div class="valor" style="font-size: 13px; line-height: 1.5;" id="p3m-top10">—</div>
+    <div class="detalhe" id="p3m-detalhe-amostra">n = — jogos</div>
+  </article>
+</section>
+
+<!-- Gráfico + Interpretação Textual Crítica do Módulo Selecionado -->
+<section class="grade-graficos" style="margin-top: 20px;">
+  <article class="painel">
+    <div class="cabecalho-painel">
+      <div>
+        <p class="sobrelinha" id="p3m-categoria-modulo">MÓDULO INDEPENDENTE</p>
+        <h3 id="p3m-titulo-modulo">Correlação de Pearson</h3>
+        <p id="p3m-subtitulo-modulo">Ranking individual das variáveis independentes</p>
+      </div>
+    </div>
+    <div class="area-grafico area-alta">
+      <canvas id="grafico-p3m-modulo"></canvas>
+    </div>
+  </article>
+
+  <article class="painel leitura">
+    <div class="cabecalho-painel">
+      <div>
+        <p class="sobrelinha">ANÁLISE CRÍTICA DOS RESULTADOS</p>
+        <h3>Interpretação Textual do Módulo</h3>
+      </div>
+    </div>
+    <p id="p3m-interpretacao" style="margin-top: 12px; font-size: 13px; line-height: 1.75; color: #c5d0dc;">
+      Carregando análise crítica…
+    </p>
+    <div id="p3m-nota-tratamento" class="nota-metodo" style="margin-top: 14px;"></div>
+  </article>
+</section>
+
+<!-- Tabela Padronizada de Ranking do Módulo Selecionado -->
+<section class="painel secao-inferior">
+  <div class="cabecalho-painel">
+    <div>
+      <p class="sobrelinha">RESULTADO DETALHADO DO MÓDULO</p>
+      <h2>Ranking Individual — <span class="p3m-nome-curto">Correlação de Pearson</span></h2>
+      <p>Todas as métricas padronizadas com 4 casas decimais e classificação de corte (Top 3, Top 5, Top 10).</p>
+    </div>
+  </div>
+  <div class="tabela-rolavel" style="margin-top: 14px;">
+    <table class="tabela-medida">
+      <thead id="p3m-thead-ranking"></thead>
+      <tbody id="p3m-tbody-ranking">
+        <tr><td colspan="7">Carregando ranking…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Tabela de Critérios Internos da Técnica (Exigência Explícita da Pág. 5) -->
+<section class="painel secao-inferior" id="secao-criterios-modulo">
+  <div class="cabecalho-painel">
+    <div>
+      <p class="sobrelinha">TRANSPARÊNCIA METODOLÓGICA (EXIGÊNCIA DO EDITAL)</p>
+      <h2>Tabela de Critérios Internos — <span class="p3m-nome-curto">Correlação de Pearson</span></h2>
+      <p>Critérios matemáticos utilizados internamente por esta técnica para definir Top 1, Top 3, Top 5, Top 10 e descarte.</p>
+    </div>
+  </div>
+  <div class="tabela-rolavel" style="margin-top: 14px;">
+    <table class="tabela-medida">
+      <thead>
+        <tr>
+          <th>Faixa / Posição</th>
+          <th>Critério Interno da Técnica</th>
+          <th>Significado na Seleção de Variáveis</th>
+        </tr>
+      </thead>
+      <tbody id="p3m-tbody-criterios"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Visão Consolidada Top 3, Top 5 e Top 10 de TODOS os 8 Módulos Independentes -->
+<section class="painel secao-inferior" id="secao-consolidado">
+  <div class="cabecalho-painel">
+    <div>
+      <p class="sobrelinha">VISÃO CONSOLIDADA DE TODAS AS TÉCNICAS</p>
+      <h2>Top 3, Top 5 e Top 10 por Método Independente</h2>
+      <p>Resumo simultâneo dos 8 módulos para o time e alvo selecionados (clique em qualquer linha para abrir o detalhe acima).</p>
+    </div>
+  </div>
+  <div class="tabela-rolavel" style="margin-top: 14px;">
+    <table class="tabela-medida">
+      <thead>
+        <tr>
+          <th>Módulo Independente</th>
+          <th>Top 3</th>
+          <th>Top 5</th>
+          <th>Top 10</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody id="p3m-tbody-todos-modulos">
+        <tr><td colspan="5">Calculando todos os 8 módulos…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

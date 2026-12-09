@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block titulo %}Quadra Analítica | Projeto 3 — Hub de Avaliação e Seleção de Variáveis{% endblock %}
+{% block conteudo %}
+<header class="cabecalho">
+  <div>
+    <p class="sobrelinha">LABORATÓRIO DE CIÊNCIA DE DADOS · 2026.2</p>
+    <h1>PROJETO 3 — Seleção de Variáveis Independentes (Feature Selection)</h1>
+    <p class="subtitulo">
+      Descoberta criteriosa de variáveis independentes (<strong>X</strong>) para prever uma variável alvo
+      (<strong>Target Y</strong>) por time, antes da implementação de modelos de Aprendizado de Máquina e Aprendizado Profundo.
+    </p>
+  </div>
+  <div class="status"><i></i> 8 Módulos Independentes Ativos</div>
+</header>
+
+<!-- Navegação Rápida entre as Seções do Projeto 3 -->
+<nav class="abas-projeto2">
+  <a class="aba-item ativa" href="{{ url_for('relatorio.pagina_projeto3_visao_geral') }}">📋 Visão Geral &amp; Rubrica</a>
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_metodos') }}">🎯 Módulos Individuais (8)</a>
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_hibrido') }}">🔀 Ranking Híbrido &amp; Times</a>
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_diagnostico') }}">🛡️ Diagnóstico (12 Riscos)</a>
+  <a class="aba-item" href="{{ url_for('relatorio.pagina_projeto3_relatorio') }}">📐 Relatório Técnico &amp; PCA</a>
+</nav>
+
+<!-- Contextualização e Observações Críticas do Enunciado -->
+<section class="grade-cartoes-texto" style="margin-top: 24px;">
+  <article class="cartao-texto" style="border-left: 3px solid var(--verde);">
+    <h4>OBS-1 — A escolha de variáveis não pode ser aleatória</h4>
+    <p class="cartao-sub">Descoberta fundamentada antes de treinar modelos de ML/DL</p>
+    <p class="cartao-paragrafo">
+      Cada variável alvo (ex.: <strong>PTS</strong>, <strong>AST</strong>, <strong>REB</strong>, <strong>FG3M</strong>)
+      exige um conjunto próprio de variáveis independentes (<strong>X</strong>) selecionadas por critérios matemáticos
+      verificáveis: correlação linear (Pearson), monotônica (Spearman), significância parcial (p-value OLS),
+      multicolinearidade (VIF), dependência não linear (Mutual Information), ensemble de árvores (Random Forest),
+      regularização L1 (LASSO) e impacto fora da amostra (Permutation Importance).
+    </p>
+  </article>
+
+  <article class="cartao-texto" style="border-left: 3px solid var(--laranja);">
+    <h4>OBS-2 — Times distintos exigem variáveis independentes distintas</h4>
+    <p class="cartao-sub">Mesmo quando o objetivo é prever exatamente o mesmo alvo</p>
+    <p class="cartao-paragrafo">
+      O sistema permite escolher livremente o <strong>time</strong> (Dallas Mavericks, Indiana Pacers ou qualquer uma das
+      30 franquias da NBA) e a <strong>variável alvo</strong>. Na aba <em>Ranking Híbrido &amp; Times</em>, comprovamos
+      empiricamente com o índice de Jaccard que o Top 5 de preditoras para o mesmo alvo muda entre equipes devido às
+      diferenças de estilo de jogo e rotação.
+    </p>
+  </article>
+</section>
+
+<!-- Cards de Acesso às 4 Seções Operacionais -->
+<section class="grade-cartoes" style="margin-top: 20px;">
+  <article class="painel cartao-projeto" style="border-top-color: var(--verde);">
+    <div class="tag-etapa">8 MÓDULOS INDEPENDENTES</div>
+    <h3>Métodos Individuais</h3>
+    <p class="cartao-desc">
+      Pearson, Spearman, p-value OLS, VIF, Mutual Information, Random Forest, LASSO e Permutation Importance — cada um em
+      módulo Python isolado, com Top 3, Top 5, Top 10, gráficos e tabela de critérios internos.
+    </p>
+    <a class="botao-principal" href="{{ url_for('relatorio.pagina_projeto3_metodos') }}">Abrir Módulos →</a>
+  </article>
+
+  <article class="painel cartao-projeto" style="border-top-color: var(--azul);">
+    <div class="tag-etapa">CONSENSO &amp; OBS-2</div>
+    <h3>Ranking Híbrido &amp; Times</h3>
+    <p class="cartao-desc">
+      Escolha livremente quais técnicas comparar lado a lado (ex.: Pearson, RF, Permutation e LASSO), visualize o Ranking
+      Híbrido (Top 3/5/10) e compare dois times distintos para o mesmo alvo.
+    </p>
+    <a class="botao-principal" href="{{ url_for('relatorio.pagina_projeto3_hibrido') }}">Abrir Híbrido →</a>
+  </article>
+
+  <article class="painel cartao-projeto" style="border-top-color: var(--laranja);">
+    <div class="tag-etapa">AUDITORIA DE RISCOS</div>
+    <h3>12 Problemas &amp; Tratamento</h3>
+    <p class="cartao-desc">
+      Verificação empírica dos 12 riscos críticos (Multicolinearidade, Redundância, Data Leakage, Overfitting,
+      Irrelevantes, Baixa Variabilidade, Outliers, Ausentes, Assimetria, Instabilidade, Escalas e Viés).
+    </p>
+    <a class="botao-principal" href="{{ url_for('relatorio.pagina_projeto3_diagnostico') }}">Abrir Diagnóstico →</a>
+  </article>
+
+  <article class="painel cartao-projeto" style="border-top-color: #b388ff;">
+    <div class="tag-etapa">RIGOR MATEMÁTICO</div>
+    <h3>Relatório Técnico &amp; PCA</h3>
+    <p class="cartao-desc">
+      Equações matemáticas de todas as técnicas, distinção formal entre Seleção de Variáveis (Feature Selection) e
+      Redução de Dimensionalidade (PCA), justificativas e limitações.
+    </p>
+    <a class="botao-principal" href="{{ url_for('relatorio.pagina_projeto3_relatorio') }}">Abrir Relatório →</a>
+  </article>
+</section>
+
+<!-- Matriz de Avaliação de Requisitos do Projeto 3 -->
+<section class="painel secao-inferior">
+  <div class="cabecalho-painel">
+    <div>
+      <p class="sobrelinha">CHECKLIST DE CONFORMIDADE COM O ENUNCIADO</p>
+      <h2>Matriz de Avaliação de Requisitos do Projeto 3</h2>
+      <p>Rastreamento item a item do edital do Prof. Ryan Azevedo para avaliação rápida.</p>
+    </div>
+    <span class="badge" style="color: var(--verde);">100% dos critérios cobertos</span>
+  </div>
+
+  <div class="tabela-rolavel" style="margin-top: 16px;">
+    <table class="tabela-medida">
+      <thead>
+        <tr>
+          <th>Seção</th>
+          <th>Requisito do Enunciado</th>
+          <th>Como o Sistema Atende</th>
+          <th>Status</th>
+          <th>Acesso Rápido</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="inicio-grupo">
+          <td><strong>Interatividade</strong></td>
+          <td>Usuário escolhe o time e a variável alvo (Target) e vê as variáveis independentes atualizadas</td>
+          <td>Seletores reativos de Time (Mavericks, Pacers, Ambos + 30 times da NBA), Alvo (11 variáveis) e Modo de Tratamento.</td>
+          <td><span class="status-badge ok">Atendido</span></td>
+          <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto3_metodos') }}">Testar Filtros</a></td>
+        </tr>
+        <tr>
+          <td><strong>Arquitetura</strong></td>
+          <td>Técnicas implementadas como módulos independentes do sistema</td>
+          <td>Pacote <code>selecao_variaveis/</code> com 8 módulos Python isolados e endpoints individuais <code>/api/projeto3/modulo/&lt;id&gt;</code>.</td>
+          <td><span class="status-badge ok">Atendido</span></td>
+          <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto3_metodos') }}">Ver Módulos</a></td>
+        </tr>
+        <tr>
+          <td><strong>7+1 Técnicas</strong></td>
+          <td>Pearson, Spearman, p-value (OLS), VIF, Mutual Information, Random Forest, LASSO (+ Permutation)</td>
+          <td>Todos implementados com gráficos padronizados, tabelas com 4 casas decimais e interpretação crítica dinâmica.</td>
+          <td><span class="status-badge ok">Atendido</span></td>
+          <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto3_metodos') }}">Ver Rankings</a></td>
+        </tr>
+        <tr>
+          <td><strong>Top 3, 5 e 10</strong></td>
+          <td>Apresentar Top 3, Top 5 e Top 10 por método individual e no Ranking Híbrido</td>
+          <td>Quadro consolidado de todos os métodos + filtro Top 3 / Top 5 / Top 10 / Todas em cada módulo e no híbrido.</td>
+          <td><span class="status-badge ok">Atendido</span></td>
+          <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto3_metodos') }}#secao-consolidado">Ver Top 3/5/10</a></td>
+        </tr>
+        <tr>
+          <td><strong>Ranking Híbrido</strong></td>
+          <td>Usuário escolhe livremente quais técnicas comparar lado a lado (ex.: Pearson, RF, Permutation, LASSO)</td>
+          <td>Checkboxes interativos geram a matriz de posições por método, média dos ranks, score Borda (0–100) e consenso.</td>
+          <td><span class="status-badge ok">Atendido</span></td>
+          <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto3_hibrido') }}">Abrir Híbrido</a></td>
+        </tr>
+        <tr>
+          <td><strong>OBS-2 (Times)</strong></td>
+          <td>Evidenciar que variáveis independentes diferem entre times distintos para o mesmo alvo</td>
+          <td>Comparador direto entre dois times com Índice de Jaccard, variáveis comuns vs. exclusivas e tabela de Δ posição.</td>
+          <td><span class="status-badge ok">Atendido</span></td>
+          <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto3_hibrido') }}#secao-obs2">Ver Comparador</a></td>
+        </tr>
+        <tr>
+          <td><strong>Critérios</strong></td>
+          <td>Tabela de critérios internos de cada técnica (como define Top 1, Top 5, rejeição)</td>
+          <td>Exibida diretamente junto ao resultado de cada técnica individual e do Ranking Híbrido.</td>
+          <td><span class="status-badge ok">Atendido</span></td>
+          <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto3_metodos') }}#secao-criterios-modulo">Ver Critérios</a></td>
+        </tr>
+        <tr>
+          <td><strong>12 Problemas</strong></td>
+          <td>Verificar Multicolinearidade, Redundância, Data Leakage, Overfitting, Irrelevantes, Baixa Variabilidade, Outliers, Ausentes, Assimetria, Instabilidade, Escalas e Viés</td>
+          <td>Auditoria empírica automatizada dos 12 itens + tabela explícita de variáveis problemáticas e tratamento pré-seleção.</td>
+          <td><span class="status-badge ok">Atendido</span></td>
+          <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto3_diagnostico') }}">Ver Auditoria</a></td>
+        </tr>
+        <tr>
+          <td><strong>Relatório &amp; PCA</strong></td>
+          <td>Relatório técnico, critérios matemáticos, limitações e separação Feature Selection vs. PCA</td>
+          <td>Página dedicada com fórmulas em HTML limpo (sem LaTeX cru), tabela Feature Selection vs. PCA e limitações.</td>
+          <td><span class="status-badge ok">Atendido</span></td>
+          <td><a class="link-acao" href="{{ url_for('relatorio.pagina_projeto3_relatorio') }}">Abrir Relatório</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

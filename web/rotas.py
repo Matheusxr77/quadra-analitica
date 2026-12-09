@@ -3,17 +3,23 @@
 from flask import Blueprint, jsonify, render_template, request
 
 from analise import VARIAVEIS_ANALISADAS, TIMES_ANALISADOS
+from selecao_variaveis import base as sv_base
+from selecao_variaveis import MODULOS_INDEPENDENTES, ORDEM_MODULOS
 from servicos.servico_relatorio import ServicoRelatorio
 from servicos.servico_projeto2 import ServicoProjeto2
+from servicos.servico_projeto3 import ServicoProjeto3
 
 
 def criar_blueprint(
     servico: ServicoRelatorio,
     servico_p2: ServicoProjeto2 | None = None,
+    servico_p3: ServicoProjeto3 | None = None,
 ) -> Blueprint:
     rotas = Blueprint("relatorio", __name__)
     if servico_p2 is None:
         servico_p2 = ServicoProjeto2(servico._repositorio)
+    if servico_p3 is None:
+        servico_p3 = ServicoProjeto3(servico._repositorio)
 
     @rotas.get("/health")
     def verificacao_de_saude():
@@ -204,5 +210,129 @@ def criar_blueprint(
     @rotas.get("/api/projeto2/teoria")
     def api_projeto2_teoria():
         return jsonify(servico_p2.teoria())
+
+    # =========================================================================
+    # ROTAS DO PROJETO 3 (SELEÇÃO DE VARIÁVEIS / FEATURE SELECTION)
+    # =========================================================================
+
+    def _contexto_p3() -> dict:
+        times_p3 = servico_p3.listar_times()
+        return {
+            "projeto_ativo": 3,
+            "times_grupo": times_p3["grupo"],
+            "times_liga": times_p3["liga"],
+            "alvos": [
+                {
+                    "codigo": cod,
+                    "nome": sv_base.rotulo_variavel(cod),
+                    "unidade": sv_base.unidade_variavel(cod),
+                }
+                for cod in sv_base.ALVOS_DISPONIVEIS
+            ],
+            "modulos_lista": [
+                {"id": mid, "nome": MODULOS_INDEPENDENTES[mid]["nome"]}
+                for mid in ORDEM_MODULOS
+            ],
+            "modos_tratamento": sv_base.MODOS_TRATAMENTO,
+        }
+
+    @rotas.get("/projeto3")
+    def pagina_projeto3_visao_geral():
+        """Hub de Avaliação e Visão Geral do Projeto 3."""
+        return render_template(
+            "projeto3_visao_geral.html",
+            pagina_ativa="projeto3_visao_geral",
+            **_contexto_p3(),
+        )
+
+    @rotas.get("/projeto3/metodos")
+    def pagina_projeto3_metodos():
+        """Módulos independentes (Pearson, Spearman, p-value, VIF, MI, RF, LASSO, Permutation)."""
+        return render_template(
+            "projeto3_metodos.html",
+            pagina_ativa="projeto3_metodos",
+            **_contexto_p3(),
+        )
+
+    @rotas.get("/projeto3/hibrido")
+    def pagina_projeto3_hibrido():
+        """Ranking Híbrido interativo e comparativo entre times para o mesmo alvo."""
+        return render_template(
+            "projeto3_hibrido.html",
+            pagina_ativa="projeto3_hibrido",
+            **_contexto_p3(),
+        )
+
+    @rotas.get("/projeto3/diagnostico")
+    def pagina_projeto3_diagnostico():
+        """Auditoria dos 12 problemas de Feature Selection e tratamento de variáveis."""
+        return render_template(
+            "projeto3_diagnostico.html",
+            pagina_ativa="projeto3_diagnostico",
+            **_contexto_p3(),
+        )
+
+    @rotas.get("/projeto3/relatorio")
+    def pagina_projeto3_relatorio():
+        """Relatório técnico, critérios matemáticos, Feature Selection vs. PCA e limitações."""
+        return render_template(
+            "projeto3_relatorio.html",
+            pagina_ativa="projeto3_relatorio",
+            relatorio=servico_p3.relatorio_tecnico(),
+            **_contexto_p3(),
+        )
+
+    # API Endpoints do Projeto 3
+
+    @rotas.get("/api/projeto3/analise")
+    def api_projeto3_analise():
+        time = request.args.get("time", "Dallas Mavericks", type=str).strip()
+        alvo = request.args.get("alvo", "PTS", type=str).strip()
+        modo = request.args.get("modo", "tratado", type=str).strip()
+        return jsonify(
+            servico_p3.analise_completa(time=time, alvo=alvo, modo_tratamento=modo)
+        )
+
+    @rotas.get("/api/projeto3/modulo/<modulo_id>")
+    def api_projeto3_modulo(modulo_id: str):
+        time = request.args.get("time", "Dallas Mavericks", type=str).strip()
+        alvo = request.args.get("alvo", "PTS", type=str).strip()
+        modo = request.args.get("modo", "tratado", type=str).strip()
+        return jsonify(
+            servico_p3.executar_modulo(
+                modulo_id=modulo_id, time=time, alvo=alvo, modo_tratamento=modo
+            )
+        )
+
+    @rotas.get("/api/projeto3/hibrido")
+    def api_projeto3_hibrido():
+        time = request.args.get("time", "Dallas Mavericks", type=str).strip()
+        alvo = request.args.get("alvo", "PTS", type=str).strip()
+        modo = request.args.get("modo", "tratado", type=str).strip()
+        time_comp = request.args.get("time_comparacao", "", type=str).strip() or None
+        metodos_raw = request.args.get("metodos", "", type=str).strip()
+        metodos = [m.strip() for m in metodos_raw.split(",") if m.strip()] if metodos_raw else None
+        return jsonify(
+            servico_p3.ranking_hibrido(
+                time=time,
+                alvo=alvo,
+                metodos=metodos,
+                modo_tratamento=modo,
+                time_comparacao=time_comp,
+            )
+        )
+
+    @rotas.get("/api/projeto3/diagnostico")
+    def api_projeto3_diagnostico():
+        time = request.args.get("time", "Dallas Mavericks", type=str).strip()
+        alvo = request.args.get("alvo", "PTS", type=str).strip()
+        modo = request.args.get("modo", "tratado", type=str).strip()
+        return jsonify(
+            servico_p3.diagnostico(time=time, alvo=alvo, modo_tratamento=modo)
+        )
+
+    @rotas.get("/api/projeto3/relatorio")
+    def api_projeto3_relatorio():
+        return jsonify(servico_p3.relatorio_tecnico())
 
     return rotas

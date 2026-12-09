@@ -1,12 +1,29 @@
 # Quadra Analítica — Dallas Mavericks, Indiana Pacers e Liga NBA
 
-Dashboard analítico para os **Projetos 1 e 2** de Laboratório de Ciência de Dados UFAPE.
+Dashboard analítico para os **Projetos 1, 2 e 3** de Laboratório de Ciência de Dados UFAPE.
 
-O sistema conta com divisão clara e independente entre o **Projeto 1 (Estatística Descritiva)** e o **Projeto 2 (Clustering e Descoberta de Padrões)**, permitindo alternar ou filtrar a navegação para avaliar com máxima eficiência os requisitos de cada etapa.
+O sistema conta com divisão clara e independente entre o **Projeto 1 (Estatística Descritiva)**, o **Projeto 2 (Clustering e Descoberta de Padrões)** e o **Projeto 3 (Seleção de Variáveis Independentes / Feature Selection)**, permitindo filtrar o menu lateral (`Todos`, `P1`, `P2`, `P3 ⭐`) para avaliar com máxima eficiência os requisitos de cada etapa.
 
 ---
 
 ## Estrutura dos Projetos no Sistema
+
+### 🎯 Projeto 3 — Seleção de Variáveis Independentes (Feature Selection)
+Acessível diretamente pelo menu lateral (ou via `/projeto3`), implementa integralmente os requisitos de descoberta de variáveis independentes (`X`) por time e por variável alvo (`Target Y`):
+
+1. **Visão Geral & Rubrica (`/projeto3`)**:
+   - Hub de avaliação com matriz completa de rastreabilidade dos requisitos do Projeto 3 e destaque para as observações OBS-1 e OBS-2.
+2. **8 Módulos Independentes (`/projeto3/metodos` e pacote `selecao_variaveis/`)**:
+   - **Correlação de Pearson**, **Correlação de Spearman**, **Teste de Significância Estatística (p-value OLS)**, **VIF (Variance Inflation Factor)**, **Mutual Information (Informação Mútua)**, **Random Forest Feature Importance**, **LASSO Regression (Regularização L1)** e **Permutation Importance**.
+   - Seletor interativo de Time (Dallas Mavericks, Indiana Pacers, Ambos e todos os 30 times da NBA), Variável Alvo (`PTS`, `AST`, `REB`, `FG3M`, `STL`, `BLK`, `TOV`, `PF`, `FGM`, `FG_PCT`, `FTM`), corte (`Top 3`, `Top 5`, `Top 10`, `Todas`) e modo de tratamento pré-seleção (`Tratado padrão`, `Prevenção estrita de Data Leakage`, `Bruto`).
+   - Cada módulo exibe gráfico horizontal padronizado, tabela de ranking, **tabela de critérios internos da técnica** e interpretação crítica dinâmica, além do resumo consolidado Top 3/5/10 dos 8 métodos.
+3. **Ranking Híbrido & Comparação entre Times (`/projeto3/hibrido`)**:
+   - Checkboxes livres para o usuário escolher quais métodos combinar e comparar lado a lado (matriz de posições por método, média dos ranks, score Borda 0–100 e consenso).
+   - Comparador direto entre dois times para o mesmo alvo (OBS-2) com Índice de Jaccard e tabela de variação de posições.
+4. **Diagnóstico dos 12 Riscos & Tratamento (`/projeto3/diagnostico`)**:
+   - Auditoria empírica dos 12 problemas (Multicolinearidade, Redundância, Data Leakage, Overfitting, Variáveis Irrelevantes, Baixa Variabilidade, Outliers, Dados Ausentes, Distribuições Assimétricas, Instabilidade, Escalas Diferentes e Viés de Seleção), gráfico de VIF e tabela de variáveis problemáticas e tratamentos.
+5. **Relatório Técnico & PCA (`/projeto3/relatorio`)**:
+   - Critérios matemáticos em HTML limpo de todas as 8 técnicas, comparação formal **Seleção de Variáveis vs. Redução de Dimensionalidade (PCA)** e análise de limitações.
 
 ### 🌟 Projeto 2 — Agrupamento e Descoberta de Padrões (Clustering)
 Acessível diretamente pelo menu lateral (ou via `/projeto2`), o Projeto 2 está dividido exatamente nas 3 partes do edital:
@@ -53,14 +70,16 @@ A aplicação foi organizada para que uma alteração futura não precise atrave
 todo o sistema:
 
 ```text
-web/rotas.py                  # HTTP, rotas do P1 e P2, parâmetros e respostas JSON
+web/rotas.py                  # HTTP, rotas dos P1, P2 e P3, parâmetros e respostas JSON
 web/erros.py                  # tratamento uniforme e sem vazamento de detalhes
 servicos/servico_relatorio.py # casos de uso e validação das entradas do Projeto 1
 servicos/servico_projeto2.py  # orquestração analítica do Projeto 2 (Partes 1, 2 e 3)
+servicos/servico_projeto3.py  # orquestração e cache dos módulos do Projeto 3
 infraestrutura/repositorio_dados.py # leitura, tipagem, limpeza e cache da fonte
 infraestrutura/preparador_dados.py # geração física do CSV exclusivo do grupo
 analise.py                    # domínio estatístico descritivo (Projeto 1)
 clustering.py                 # domínio de agrupamento multivariado e ML (Projeto 2)
+selecao_variaveis/            # 8 módulos independentes + híbrido + diagnóstico (Projeto 3)
 configuracao.py               # caminhos e limites da aplicação
 ```
 
