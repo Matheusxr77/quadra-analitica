@@ -72,7 +72,7 @@ class ServicoProjeto3:
         self,
         time: str = "Dallas Mavericks",
         alvo: str = "PTS",
-        modo_tratamento: str = "tratado",
+        modo_tratamento: str = sv_base.MODO_PADRAO,
     ) -> dict[str, Any]:
         """Executa e armazena em cache todos os 8 módulos independentes + diagnóstico."""
         self._validar_alvo(alvo)
@@ -90,7 +90,7 @@ class ServicoProjeto3:
         modulo_id: str,
         time: str = "Dallas Mavericks",
         alvo: str = "PTS",
-        modo_tratamento: str = "tratado",
+        modo_tratamento: str = sv_base.MODO_PADRAO,
     ) -> dict[str, Any]:
         """Retorna o resultado isolado de um único módulo independente."""
         if modulo_id not in selecao_variaveis.MODULOS_INDEPENDENTES:
@@ -108,7 +108,7 @@ class ServicoProjeto3:
         time: str = "Dallas Mavericks",
         alvo: str = "PTS",
         metodos: list[str] | None = None,
-        modo_tratamento: str = "tratado",
+        modo_tratamento: str = sv_base.MODO_PADRAO,
         time_comparacao: str | None = None,
     ) -> dict[str, Any]:
         """Gera o Ranking Híbrido para os métodos escolhidos e o comparativo entre dois times."""
@@ -159,7 +159,7 @@ class ServicoProjeto3:
         self,
         time: str = "Dallas Mavericks",
         alvo: str = "PTS",
-        modo_tratamento: str = "tratado",
+        modo_tratamento: str = sv_base.MODO_PADRAO,
     ) -> dict[str, Any]:
         """Retorna a auditoria completa dos 12 problemas e variáveis problemáticas."""
         completo = self.analise_completa(time=time, alvo=alvo, modo_tratamento=modo_tratamento)

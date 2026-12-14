@@ -100,7 +100,9 @@ COLUNAS_INADEQUADAS_FIXAS: list[dict[str, str]] = [
 
 # Identidades contábeis exatas por alvo (para o modo de prevenção estrita de leakage)
 COMPONENTES_CONTABEIS_ALVO: dict[str, list[str]] = {
-    "PTS": ["FGM", "FG3M", "FTM"],  # PTS = 2*FGM + FG3M + FTM
+    # PTS = 2*FGM + FG3M + FTM; e FGM = FG_PCT*FGA, FG3M = FG3_PCT*FG3A, FTM = FT_PCT*FTA.
+    # Sem remover os aproveitamentos, PTS é reconstruído por (aproveitamento × tentativas) e o R² fica ≈ 0,99.
+    "PTS": ["FGM", "FG3M", "FTM", "FG_PCT", "FG3_PCT", "FT_PCT"],
     "REB": ["OREB", "DREB"],        # REB = OREB + DREB
     "FG_PCT": ["FGM", "FGA"],       # FG_PCT = FGM / FGA
     "FG3_PCT": ["FG3M", "FG3A"],    # FG3_PCT = FG3M / FG3A
@@ -111,10 +113,13 @@ COMPONENTES_CONTABEIS_ALVO: dict[str, list[str]] = {
 }
 
 MODOS_TRATAMENTO: dict[str, str] = {
-    "tratado": "Tratado padrão (remove IDs, acumuladores W/L/WL e redundância exata OREB+DREB=REB)",
-    "sem_leakage_estrito": "Prevenção estrita de Data Leakage (remove também componentes contábeis diretos do alvo)",
+    "sem_leakage_estrito": "Padrão — prevenção de Data Leakage (remove IDs, W/L/WL, OREB/DREB redundantes e os componentes da fórmula do alvo)",
+    "tratado": "Sem prevenção de leakage algébrico (mantém componentes da fórmula do alvo — apenas para demonstrar o R² inflado)",
     "bruto": "Sem remoção de redundâncias internas (mantém OREB, DREB e REB juntos para inspecionar VIF=∞)",
 }
+
+
+MODO_PADRAO: str = "sem_leakage_estrito"
 
 
 def rotulo_variavel(codigo: str) -> str:
@@ -130,13 +135,13 @@ def unidade_variavel(codigo: str) -> str:
 def preparar_matriz_selecao(
     df: pd.DataFrame,
     alvo: str,
-    modo_tratamento: str = "tratado",
+    modo_tratamento: str = MODO_PADRAO,
 ) -> dict[str, Any]:
     """Constrói X (independentes) e y (alvo) aplicando o tratamento selecionado."""
     if alvo not in METADADOS_VARIAVEIS:
         raise ValueError(f"Variável alvo inválida: {alvo}")
     if modo_tratamento not in MODOS_TRATAMENTO:
-        modo_tratamento = "tratado"
+        modo_tratamento = MODO_PADRAO
 
     df_limpo = df.copy()
     for col in COLUNAS_JOGO_NUMERICAS:
@@ -169,8 +174,8 @@ def preparar_matriz_selecao(
                 removidas_neste_modo.append({
                     "variavel": comp,
                     "problema": "Data Leakage algébrico / identidade contábil do alvo",
-                    "motivo": f"'{comp}' entra diretamente na fórmula matemática que define o alvo '{alvo}' no mesmo jogo.",
-                    "tratamento": "Excluída no modo estrito para evitar R² artificialmente inflado e revelar preditores genuínos.",
+                    "motivo": f"'{comp}' entra na fórmula que define o alvo '{alvo}' no mesmo jogo (diretamente ou como aproveitamento × tentativas).",
+                    "tratamento": "Excluída no modo padrão para evitar R² artificialmente inflado e revelar preditores genuínos.",
                 })
 
     # Remover colunas com variância zero no recorte (evita NaN em correlações)

@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.inspection import permutation_importance
+from sklearn.metrics import r2_score
 from sklearn.model_selection import train_test_split
 
 from selecao_variaveis.base import enriquecer_ranking, rotulo_variavel, unidade_variavel
@@ -56,6 +56,38 @@ def _classificar_perm(imp: float) -> str:
     return "Sem impacto positivo fora da amostra (ΔR² < 0,005)"
 
 
+def _importancia_por_permutacao(
+    modelo: RandomForestRegressor,
+    X_val: np.ndarray,
+    y_val: np.ndarray,
+    n_repeticoes: int = 15,
+    semente: int = 42,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Queda média de R² ao embaralhar cada coluna (mesma definição de sklearn.permutation_importance).
+
+    Todas as cópias permutadas são empilhadas e previstas numa única chamada a
+    ``predict``: o resultado é o mesmo do laço coluna a coluna, mas evita
+    centenas de passagens pelas 120 árvores (crítico na CPU compartilhada do Render).
+    """
+    rng = np.random.RandomState(semente)
+    n, p = X_val.shape
+    r2_base = r2_score(y_val, modelo.predict(X_val))
+
+    blocos = np.empty((p, n_repeticoes, n, p), dtype=float)
+    for j in range(p):
+        for r in range(n_repeticoes):
+            copia = X_val.copy()
+            copia[:, j] = X_val[rng.permutation(n), j]
+            blocos[j, r] = copia
+    previsoes = modelo.predict(blocos.reshape(-1, p)).reshape(p, n_repeticoes, n)
+
+    quedas = np.empty((p, n_repeticoes), dtype=float)
+    for j in range(p):
+        for r in range(n_repeticoes):
+            quedas[j, r] = r2_base - r2_score(y_val, previsoes[j, r])
+    return quedas.mean(axis=1), quedas.std(axis=1)
+
+
 def executar(X: pd.DataFrame, y: pd.Series, alvo: str) -> dict[str, Any]:
     """Executa Permutation Importance em validação holdout (75% treino / 25% validação)."""
     X_arr = X.to_numpy(dtype=float)
@@ -73,19 +105,14 @@ def executar(X: pd.DataFrame, y: pd.Series, alvo: str) -> dict[str, Any]:
     modelo.fit(X_tr, y_tr)
     r2_val = float(modelo.score(X_val, y_val))
 
-    perm = permutation_importance(
-        modelo,
-        X_val,
-        y_val,
-        n_repeats=15,
-        random_state=42,
-        scoring="r2",
+    importancias_media, importancias_dp = _importancia_por_permutacao(
+        modelo, X_val, y_val, n_repeticoes=15, semente=42
     )
 
     linhas: list[dict[str, Any]] = []
     for idx, col in enumerate(X.columns):
-        media_imp = float(perm.importances_mean[idx])
-        dp_imp = float(perm.importances_std[idx])
+        media_imp = float(importancias_media[idx])
+        dp_imp = float(importancias_dp[idx])
         linhas.append({
             "variavel": col,
             "score": round(max(0.0, media_imp), 4),

@@ -26,7 +26,7 @@
 </nav>
 
 <!-- Seletores -->
-<section class="controles painel controles-grade" style="margin-top: 24px;">
+<section class="controles painel controles-grade ei-2">
   <div>
     <label for="seletor-p3d-time">TIME</label>
     <select id="seletor-p3d-time">
@@ -53,13 +53,13 @@
   <div>
     <label for="seletor-p3d-modo">MODO DE TRATAMENTO (COMPARE AO VIVO)</label>
     <select id="seletor-p3d-modo">
-      <option value="tratado" selected>Tratado padrão (remove IDs, W/L/WL e OREB/DREB)</option>
-      <option value="sem_leakage_estrito">Prevenção estrita de Data Leakage</option>
+      <option value="sem_leakage_estrito" selected>Padrão — prevenção de Data Leakage (remove também componentes do alvo)</option>
+      <option value="tratado">Sem prevenção de leakage (mantém componentes do alvo)</option>
       <option value="bruto">Bruto (mantém OREB+DREB+REB para demonstrar VIF→∞)</option>
     </select>
   </div>
   <div class="nota-controle">
-    Alterne entre <strong>Bruto</strong>, <strong>Tratado</strong> e <strong>Prevenção estrita</strong> para visualizar o impacto real no VIF e no Data Leakage.
+    Alterne entre <strong>Padrão (prevenção de leakage)</strong>, <strong>Sem prevenção</strong> e <strong>Bruto</strong> para visualizar o impacto real no VIF e no Data Leakage.
   </div>
 </section>
 
@@ -72,7 +72,7 @@
       <p>Levantamento completo das exclusões obrigatórias, redundâncias lineares, colinearidades e riscos de leakage no recorte atual.</p>
     </div>
   </div>
-  <div class="tabela-rolavel" style="margin-top: 14px;">
+  <div class="tabela-rolavel ei-6">
     <table class="tabela-medida">
       <thead>
         <tr>
@@ -112,7 +112,7 @@
       <p>Verificação automática executada sobre o time e alvo selecionados.</p>
     </div>
   </div>
-  <div class="tabela-rolavel" style="margin-top: 14px;">
+  <div class="tabela-rolavel ei-6">
     <table class="tabela-medida">
       <thead>
         <tr>

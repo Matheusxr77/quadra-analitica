@@ -115,3 +115,46 @@ details.verificacoes>.tabela-rolavel{margin-top:10px}
 
 
 
+
+/* Estilos antes inline nos templates (bloqueados pela CSP style-src 'self') */
+.ei-1{color: var(--azul)}
+.ei-2{margin-top: 24px}
+.ei-3{margin-top: 12px; font-size: 13px; line-height: 1.7}
+.ei-4{margin-top: 16px}
+.ei-5{margin-top: 28px}
+.ei-6{margin-top: 14px}
+.ei-7{margin-top: 12px; font-size: 13px; line-height: 1.7; color: #c5d0dc}
+.ei-8{margin-top: 18px}
+.ei-9{margin-top: 40px}
+.ei-10{margin-top: 10px; font-size: 13px; line-height: 1.7}
+.ei-11{margin-top: 20px}
+.ei-12{margin-top: 24px; border-left: 3px solid var(--laranja)}
+.ei-13{color: var(--laranja)}
+.ei-14{margin-top: 14px; font-size: 13px; line-height: 1.7; color: #c5d0dc}
+.ei-15{margin-top: 10px}
+.ei-16{margin: 10px 0}
+.ei-17{color: var(--azul); font-size: 10px; font-weight: 700; letter-spacing: 1px}
+.ei-18{color: var(--verde)}
+.ei-19{color: var(--laranja); margin-top: 6px}
+.ei-20{margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--borda)}
+.ei-21{margin-bottom: 10px}
+.ei-22{border-left: 3px solid var(--verde)}
+.ei-23{font-size: 18px}
+.ei-24{border-left: 3px solid var(--azul)}
+.ei-25{font-size: 16px}
+.ei-26{border-left: 3px solid var(--laranja)}
+.ei-27{font-size: 13px; line-height: 1.5}
+.ei-28{margin-top: 12px; font-size: 13px; line-height: 1.75; color: #c5d0dc}
+.ei-29{border-left-color: var(--laranja)}
+.ei-30{margin: 0; font-size: 13px}
+.ei-31{border-top-color: var(--verde)}
+.ei-32{border-top-color: var(--azul)}
+.ei-33{border-top-color: var(--laranja)}
+.ei-34{border-top-color: #b388ff}
+.destaque-laranja{color:var(--laranja);font-weight:700}
+.destaque-verde{color:var(--verde);font-weight:700}
+.lista-compacta{margin:8px 0;padding-left:18px;font-size:11.5px;color:#a0b3c6}
+.celula-top10{font-size:11px;color:var(--mudo)}
+.nota-hibrido-vif{margin-top:12px;font-size:11.5px;color:var(--mudo);line-height:1.5}
+.aviso-carregando{position:fixed;right:20px;bottom:20px;z-index:50;padding:10px 16px;border-radius:8px;background:#16263a;border:1px solid var(--azul);color:#e6edf5;font-size:12.5px;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .15s}
+.aviso-carregando.visivel{opacity:1}

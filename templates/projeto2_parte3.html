@@ -28,20 +28,20 @@
 </nav>
 
 <!-- Mudança de Estratégia (Exigência Explícita da Pág. 4) -->
-<section class="painel secao-inferior" id="secao-estrategia" style="margin-top: 24px; border-left: 3px solid var(--laranja);">
+<section class="painel secao-inferior ei-12" id="secao-estrategia">
   <div class="cabecalho-painel">
     <div>
-      <p class="sobrelinha" style="color: var(--laranja);">DECISÃO METODOLÓGICA — MUDANÇA DE ESTRATÉGIA</p>
+      <p class="sobrelinha ei-13">DECISÃO METODOLÓGICA — MUDANÇA DE ESTRATÉGIA</p>
       <h2>De Partidas Individuais para Perfis Consolidados das 30 Equipes</h2>
     </div>
   </div>
-  <p id="p3-texto-estrategia" class="cartao-paragrafo" style="margin-top: 10px; font-size: 13px; line-height: 1.7;">
+  <p id="p3-texto-estrategia" class="cartao-paragrafo ei-10">
     Carregando justificativa metodológica…
   </p>
 </section>
 
 <!-- Seletores Interativos (Algoritmo, K incluindo K=2, Variável e Scatter) -->
-<section class="controles painel controles-grade" style="margin-top: 20px;">
+<section class="controles painel controles-grade ei-11">
   <div>
     <label for="seletor-p3-algoritmo">ALGORITMO NA LIGA COMPLETA</label>
     <select id="seletor-p3-algoritmo">
@@ -95,7 +95,7 @@
       <p>Respostas geradas dinamicamente a partir das 30 franquias para o algoritmo e K selecionados.</p>
     </div>
   </div>
-  <div class="grade-cartoes-texto" style="margin-top: 18px;" id="container-respostas-p3"></div>
+  <div class="grade-cartoes-texto ei-8" id="container-respostas-p3"></div>
 </section>
 
 <!-- ==================== SEÇÃO B: BENCHMARKING DOS 5 ALGORITMOS NA LIGA ==================== -->
@@ -108,7 +108,7 @@
     </div>
   </div>
 
-  <div class="tabela-rolavel" style="margin-top: 16px;">
+  <div class="tabela-rolavel ei-4">
     <table class="tabela-medida">
       <thead>
         <tr>
@@ -120,14 +120,14 @@
     </table>
   </div>
 
-  <div class="grade-graficos" style="margin-top: 18px;">
+  <div class="grade-graficos ei-8">
     <article class="painel">
       <div class="cabecalho-painel"><div><h3>Silhouette Score dos 5 Algoritmos (30 Times)</h3></div></div>
       <div class="area-grafico"><canvas id="grafico-p3-bench-sil"></canvas></div>
     </article>
     <article class="painel leitura">
       <div class="cabecalho-painel"><div><p class="sobrelinha">TOMADA DE DECISÃO GLOBAL</p><h3>Síntese Comparativa na Liga</h3></div></div>
-      <div id="p3-sintese-benchmarking" style="margin-top: 12px; font-size: 13px; line-height: 1.7; color: #c5d0dc;"></div>
+      <div class="ei-7" id="p3-sintese-benchmarking"></div>
     </article>
   </div>
 </section>
@@ -140,12 +140,12 @@
       <h2>Arquétipos da Liga e 6 Destaques do Enunciado</h2>
     </div>
   </div>
-  <div class="lista-cards-clusters" id="p3-cards-clusters" style="margin-top: 16px;"></div>
-  <div class="grade-tres" id="p3-destaques-enunciado" style="margin-top: 20px;"></div>
+  <div class="lista-cards-clusters ei-4" id="p3-cards-clusters"></div>
+  <div class="grade-tres ei-11" id="p3-destaques-enunciado"></div>
 </section>
 
 <!-- Gráficos 1 e Relação PTS×AST -->
-<section class="grade-graficos" style="margin-top: 24px;">
+<section class="grade-graficos ei-2">
   <article class="painel">
     <div class="cabecalho-painel">
       <div>
@@ -170,7 +170,7 @@
 </section>
 
 <!-- Gráficos 2 e 6: Radar e Quantidade de Times por Grupo -->
-<section class="grade-graficos" style="margin-top: 16px;">
+<section class="grade-graficos ei-4">
   <article class="painel">
     <div class="cabecalho-painel">
       <div>
@@ -195,7 +195,7 @@
 </section>
 
 <!-- Gráficos 3 e 4: BoxPlot (+ Descritiva) e Histograma -->
-<section class="grade-graficos" style="margin-top: 16px;">
+<section class="grade-graficos ei-4">
   <article class="painel">
     <div class="cabecalho-painel">
       <div>
@@ -205,7 +205,7 @@
       </div>
     </div>
     <div class="area-grafico"><canvas id="grafico-p3-boxplot"></canvas></div>
-    <div class="tabela-rolavel" style="margin-top: 14px;">
+    <div class="tabela-rolavel ei-6">
       <table class="tabela-medida tabela-compacta">
         <thead>
           <tr>
@@ -231,7 +231,7 @@
 </section>
 
 <!-- Gráficos 5 e 7: Evolução Mensal na Temporada e Comparação K=2, 3, 4 -->
-<section class="grade-graficos" style="margin-top: 16px;">
+<section class="grade-graficos ei-4">
   <article class="painel">
     <div class="cabecalho-painel">
       <div>
@@ -263,7 +263,7 @@
       <h2>Comparação de K = 2, K = 3 e K = 4 para os 30 Times</h2>
     </div>
   </div>
-  <div class="tabela-rolavel" style="margin-top: 14px;">
+  <div class="tabela-rolavel ei-6">
     <table class="tabela-medida">
       <thead>
         <tr>
@@ -274,7 +274,7 @@
       <tbody id="p3-corpo-tabela-comp-k"></tbody>
     </table>
   </div>
-  <div id="p3-texto-justificativa-k" style="margin-top: 14px; font-size: 13px; line-height: 1.7; color: #c5d0dc;"></div>
+  <div class="ei-14" id="p3-texto-justificativa-k"></div>
 </section>
 
 <!-- Tabela Padronizada de Todos os 30 Times da NBA por Cluster -->
@@ -287,7 +287,7 @@
     </div>
   </div>
 
-  <div class="tabela-rolavel" style="margin-top: 16px;">
+  <div class="tabela-rolavel ei-4">
     <table class="tabela-medida" id="tabela-p3-times">
       <thead>
         <tr>

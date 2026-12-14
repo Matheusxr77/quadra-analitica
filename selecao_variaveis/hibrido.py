@@ -21,14 +21,23 @@ METODOS_HIBRIDO_PADRAO: list[str] = [
 ]
 
 
+# O VIF mede redundância entre preditoras (multicolinearidade), não relação com o alvo:
+# o "1º lugar" do VIF é a variável menos colinear, que pode ser irrelevante para o Target.
+# Somá-lo aos rankings de relevância distorceria o consenso, então ele fica fora do híbrido
+# e é usado como filtro de diagnóstico (página de riscos).
+METODOS_FORA_DO_HIBRIDO: frozenset[str] = frozenset({"vif"})
+
+
 def construir_ranking_hibrido(
     resultados_modulos: dict[str, dict[str, Any]],
     metodos_escolhidos: list[str] | None = None,
     alvo: str = "PTS",
 ) -> dict[str, Any]:
     """Combina os rankings dos métodos escolhidos pelo usuário via agregação de postos (Borda)."""
-    disponiveis = list(resultados_modulos.keys())
-    selecionados = [m for m in (metodos_escolhidos or METODOS_HIBRIDO_PADRAO) if m in resultados_modulos]
+    disponiveis = [m for m in resultados_modulos if m not in METODOS_FORA_DO_HIBRIDO]
+    pedidos = metodos_escolhidos or METODOS_HIBRIDO_PADRAO
+    ignorados = [m for m in pedidos if m in METODOS_FORA_DO_HIBRIDO]
+    selecionados = [m for m in pedidos if m in disponiveis]
     if not selecionados:
         selecionados = [m for m in METODOS_HIBRIDO_PADRAO if m in resultados_modulos] or disponiveis[:4]
 
@@ -98,6 +107,7 @@ def construir_ranking_hibrido(
     return {
         "alvo": alvo,
         "metodos_selecionados": selecionados,
+        "metodos_ignorados": ignorados,
         "nomes_metodos": {m: resultados_modulos[m]["nome"] for m in selecionados},
         "criterios": [
             {

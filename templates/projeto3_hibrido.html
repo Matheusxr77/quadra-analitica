@@ -26,7 +26,7 @@
 </nav>
 
 <!-- Seletores Principais -->
-<section class="painel" style="margin-top: 24px;">
+<section class="painel ei-2">
   <div class="controles-grade-5">
     <div>
       <label for="seletor-p3h-time">TIME PRINCIPAL</label>
@@ -78,18 +78,18 @@
     <div>
       <label for="seletor-p3h-modo">TRATAMENTO PRÉ-SELEÇÃO</label>
       <select id="seletor-p3h-modo">
-        <option value="tratado" selected>Tratado padrão</option>
-        <option value="sem_leakage_estrito">Prevenção estrita de Leakage</option>
+        <option value="sem_leakage_estrito" selected>Padrão — prevenção de Data Leakage</option>
+        <option value="tratado">Sem prevenção de leakage (demonstra R² inflado)</option>
         <option value="bruto">Bruto (com redundâncias)</option>
       </select>
     </div>
   </div>
 
   <!-- Seleção livre dos métodos que entram no Ranking Híbrido (Exemplo da pág. 5) -->
-  <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--borda);">
-    <span class="rotulo-filtro" style="margin-bottom: 10px;">ESCOLHA OS MÉTODOS PARA COMBINAR E COMPARAR NO RANKING HÍBRIDO (MÍNIMO 2):</span>
+  <div class="ei-20">
+    <span class="rotulo-filtro ei-21">ESCOLHA OS MÉTODOS PARA COMBINAR E COMPARAR NO RANKING HÍBRIDO (MÍNIMO 2):</span>
     <div class="grade-checkboxes-metodos" id="container-checkboxes-hibrido">
-      {% for m in modulos_lista %}
+      {% for m in modulos_lista if m.id != 'vif' %}
       <label class="checkbox-metodo">
         <input type="checkbox" name="metodo-hibrido" value="{{ m.id }}"
           {% if m.id in ['pearson', 'random_forest', 'permutation', 'lasso'] %}checked{% endif %}>
@@ -97,24 +97,25 @@
       </label>
       {% endfor %}
     </div>
+    <p class="nota-hibrido-vif">O VIF não entra no Ranking Híbrido: ele mede redundância entre as preditoras (multicolinearidade), e não a relação de cada uma com o alvo. Ele é usado como filtro de diagnóstico na página de riscos.</p>
   </div>
 </section>
 
 <!-- Cards Top 3, Top 5 e Top 10 Híbrido -->
-<section class="grade-tres" style="margin-top: 20px;">
-  <article class="cartao" style="border-left: 3px solid var(--verde);">
+<section class="grade-tres ei-11">
+  <article class="cartao ei-22">
     <div class="rotulo">TOP 3 HÍBRIDO (CONSENSO)</div>
-    <div class="valor" style="font-size: 18px;" id="p3h-top3">—</div>
+    <div class="valor ei-23" id="p3h-top3">—</div>
     <div class="detalhe">Maior consistência entre os métodos</div>
   </article>
-  <article class="cartao" style="border-left: 3px solid var(--azul);">
+  <article class="cartao ei-24">
     <div class="rotulo">TOP 5 HÍBRIDO</div>
-    <div class="valor" style="font-size: 16px;" id="p3h-top5">—</div>
+    <div class="valor ei-25" id="p3h-top5">—</div>
     <div class="detalhe">Base enxuta sugerida para ML</div>
   </article>
-  <article class="cartao" style="border-left: 3px solid var(--laranja);">
+  <article class="cartao ei-26">
     <div class="rotulo">TOP 10 HÍBRIDO</div>
-    <div class="valor" style="font-size: 13px; line-height: 1.5;" id="p3h-top10">—</div>
+    <div class="valor ei-27" id="p3h-top10">—</div>
     <div class="detalhe" id="p3h-detalhe-metodos">4 métodos selecionados</div>
   </article>
 </section>
@@ -128,7 +129,7 @@
       <p>Os números nas colunas de cada técnica indicam a posição da variável no respectivo ranking (1 = melhor).</p>
     </div>
   </div>
-  <div class="tabela-rolavel" style="margin-top: 14px;">
+  <div class="tabela-rolavel ei-6">
     <table class="tabela-medida">
       <thead id="p3h-thead-matriz"></thead>
       <tbody id="p3h-tbody-matriz">
@@ -139,7 +140,7 @@
 </section>
 
 <!-- Gráfico do Ranking Híbrido + Interpretação -->
-<section class="grade-graficos" style="margin-top: 20px;">
+<section class="grade-graficos ei-11">
   <article class="painel">
     <div class="cabecalho-painel">
       <div>
@@ -160,8 +161,8 @@
         <h3>Leitura do Ranking Híbrido</h3>
       </div>
     </div>
-    <p id="p3h-interpretacao" style="margin-top: 12px; font-size: 13px; line-height: 1.75; color: #c5d0dc;"></p>
-    <div class="tabela-rolavel" style="margin-top: 16px;">
+    <p class="ei-28" id="p3h-interpretacao"></p>
+    <div class="tabela-rolavel ei-4">
       <table class="tabela-medida tabela-compacta">
         <thead>
           <tr><th>Faixa</th><th>Critério Híbrido</th><th>Interpretação</th></tr>
@@ -173,19 +174,19 @@
 </section>
 
 <!-- Seção OBS-2: Comparação entre Dois Times para o Mesmo Alvo -->
-<section class="painel secao-inferior" id="secao-obs2" style="border-left: 3px solid var(--laranja);">
+<section class="painel secao-inferior ei-26" id="secao-obs2">
   <div class="cabecalho-painel">
     <div>
-      <p class="sobrelinha" style="color: var(--laranja);">VALIDAÇÃO EMPÍRICA DA OBS-2 DO ENUNCIADO</p>
+      <p class="sobrelinha ei-13">VALIDAÇÃO EMPÍRICA DA OBS-2 DO ENUNCIADO</p>
       <h2 id="p3h-titulo-obs2">Comparação entre Times para o Mesmo Alvo</h2>
       <p>As variáveis independentes selecionadas mudam de um time para outro mesmo quando queremos prever o mesmo Target.</p>
     </div>
-    <span class="badge" id="p3h-badge-jaccard" style="color: var(--laranja);">Similaridade Jaccard: —</span>
+    <span class="badge ei-13" id="p3h-badge-jaccard">Similaridade Jaccard: —</span>
   </div>
 
-  <p id="p3h-texto-obs2" class="cartao-paragrafo" style="margin-top: 12px; font-size: 13px; line-height: 1.7;"></p>
+  <p id="p3h-texto-obs2" class="cartao-paragrafo ei-3"></p>
 
-  <div class="grade-graficos" style="margin-top: 16px;">
+  <div class="grade-graficos ei-4">
     <article class="painel">
       <div class="area-grafico">
         <canvas id="grafico-p3h-comparacao-times"></canvas>

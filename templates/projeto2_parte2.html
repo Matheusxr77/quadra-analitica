@@ -29,7 +29,7 @@
 </nav>
 
 <!-- Controles Interativos -->
-<section class="controles painel controles-grade-5" style="margin-top: 24px;">
+<section class="controles painel controles-grade-5 ei-2">
   <div>
     <label for="seletor-p2-algoritmo">ALGORITMO EM ANÁLISE COMPLETA</label>
     <select id="seletor-p2-algoritmo">
@@ -92,7 +92,7 @@
     </div>
   </div>
 
-  <div class="tabela-rolavel" style="margin-top: 16px;">
+  <div class="tabela-rolavel ei-4">
     <table class="tabela-medida" id="tabela-comparativo-algoritmos">
       <thead>
         <tr>
@@ -114,7 +114,7 @@
     </table>
   </div>
 
-  <div class="grade-graficos" style="margin-top: 18px;">
+  <div class="grade-graficos ei-8">
     <article class="painel">
       <div class="cabecalho-painel">
         <div>
@@ -134,7 +134,7 @@
           <h3>Síntese Comparativa Dinâmica</h3>
         </div>
       </div>
-      <div id="texto-sintese-decisao-p2" style="margin-top: 12px; font-size: 13px; line-height: 1.7; color: #c5d0dc;">
+      <div class="ei-7" id="texto-sintese-decisao-p2">
         Carregando síntese comparativa…
       </div>
     </article>
@@ -142,7 +142,7 @@
 </section>
 
 <!-- ==================== SEÇÃO B: REPLICAÇÃO INTEGRAL DA PARTE 1 ==================== -->
-<div class="titulo-secao" style="margin-top: 40px;">
+<div class="titulo-secao ei-9">
   <div>
     <p class="sobrelinha">ANÁLISE INDIVIDUAL COMPLETA (REQUISITO INTEGRAL DA PARTE 1)</p>
     <h2>Resultados Detalhados — <span id="titulo-algoritmo-ativo">Hierarchical Clustering</span></h2>
@@ -182,7 +182,7 @@
       <h3>Análise Crítica dos Agrupamentos Encontrados</h3>
     </div>
   </div>
-  <p id="p2-texto-interpretacao" class="cartao-paragrafo" style="margin-top: 10px; font-size: 13px; line-height: 1.7;">
+  <p id="p2-texto-interpretacao" class="cartao-paragrafo ei-10">
     Carregando interpretação…
   </p>
 </section>
@@ -195,12 +195,12 @@
       <h2>Descrição Individual dos Clusters e 6 Arquétipos</h2>
     </div>
   </div>
-  <div class="lista-cards-clusters" id="p2-cards-clusters" style="margin-top: 14px;"></div>
-  <div class="grade-tres" id="p2-destaques-enunciado" style="margin-top: 20px;"></div>
+  <div class="lista-cards-clusters ei-6" id="p2-cards-clusters"></div>
+  <div class="grade-tres ei-11" id="p2-destaques-enunciado"></div>
 </section>
 
 <!-- Os 7 Gráficos Canônicos para o Algoritmo Selecionado -->
-<section class="grade-graficos" style="margin-top: 24px;">
+<section class="grade-graficos ei-2">
   <article class="painel">
     <div class="cabecalho-painel">
       <div>
@@ -224,7 +224,7 @@
   </article>
 </section>
 
-<section class="grade-graficos" style="margin-top: 16px;">
+<section class="grade-graficos ei-4">
   <article class="painel">
     <div class="cabecalho-painel">
       <div>
@@ -234,7 +234,7 @@
       </div>
     </div>
     <div class="area-grafico"><canvas id="grafico-p2-boxplot"></canvas></div>
-    <div class="tabela-rolavel" style="margin-top: 14px;">
+    <div class="tabela-rolavel ei-6">
       <table class="tabela-medida tabela-compacta">
         <thead>
           <tr>
@@ -259,7 +259,7 @@
   </article>
 </section>
 
-<section class="grade-graficos" style="margin-top: 16px;">
+<section class="grade-graficos ei-4">
   <article class="painel">
     <div class="cabecalho-painel">
       <div>
@@ -291,16 +291,16 @@
       <h2>Comparação entre K = 2, K = 3 e K = 4 (ou Regimes de Densidade no DBSCAN)</h2>
     </div>
   </div>
-  <div class="grade-graficos" style="margin-top: 16px;">
+  <div class="grade-graficos ei-4">
     <article class="painel">
       <div class="area-grafico"><canvas id="grafico-p2-comparacao-k"></canvas></div>
     </article>
     <article class="painel leitura">
       <div class="cabecalho-painel"><div><p class="sobrelinha">CONCLUSÃO</p><h3>Escolha da Configuração Ótima</h3></div></div>
-      <div id="p2-texto-justificativa-k" style="margin-top: 12px; font-size: 13px; line-height: 1.7; color: #c5d0dc;"></div>
+      <div class="ei-7" id="p2-texto-justificativa-k"></div>
     </article>
   </div>
-  <div class="tabela-rolavel" style="margin-top: 16px;">
+  <div class="tabela-rolavel ei-4">
     <table class="tabela-medida">
       <thead>
         <tr>
@@ -343,6 +343,6 @@
       <h2>Justificativa dos Hiperparâmetros do Algoritmo Selecionado</h2>
     </div>
   </div>
-  <div class="grade-cartoes-texto" id="p2-container-hiperparametros" style="margin-top: 16px;"></div>
+  <div class="grade-cartoes-texto ei-4" id="p2-container-hiperparametros"></div>
 </section>
 {% endblock %}

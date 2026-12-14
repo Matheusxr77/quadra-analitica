@@ -42,7 +42,7 @@ def executar_modulo_individual(
     df: pd.DataFrame,
     alvo: str,
     modulo_id: str,
-    modo_tratamento: str = "tratado",
+    modo_tratamento: str = base.MODO_PADRAO,
 ) -> dict[str, Any]:
     """Executa um único módulo independente de seleção de variáveis."""
     if modulo_id not in MODULOS_INDEPENDENTES:
@@ -59,7 +59,7 @@ def executar_modulo_individual(
 def executar_todos_modulos(
     df: pd.DataFrame,
     alvo: str,
-    modo_tratamento: str = "tratado",
+    modo_tratamento: str = base.MODO_PADRAO,
 ) -> dict[str, Any]:
     """Executa todos os 8 módulos independentes sobre o mesmo recorte preparado."""
     prep = base.preparar_matriz_selecao(df, alvo=alvo, modo_tratamento=modo_tratamento)

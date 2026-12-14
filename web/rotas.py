@@ -288,7 +288,7 @@ def criar_blueprint(
     def api_projeto3_analise():
         time = request.args.get("time", "Dallas Mavericks", type=str).strip()
         alvo = request.args.get("alvo", "PTS", type=str).strip()
-        modo = request.args.get("modo", "tratado", type=str).strip()
+        modo = request.args.get("modo", sv_base.MODO_PADRAO, type=str).strip()
         return jsonify(
             servico_p3.analise_completa(time=time, alvo=alvo, modo_tratamento=modo)
         )
@@ -297,7 +297,7 @@ def criar_blueprint(
     def api_projeto3_modulo(modulo_id: str):
         time = request.args.get("time", "Dallas Mavericks", type=str).strip()
         alvo = request.args.get("alvo", "PTS", type=str).strip()
-        modo = request.args.get("modo", "tratado", type=str).strip()
+        modo = request.args.get("modo", sv_base.MODO_PADRAO, type=str).strip()
         return jsonify(
             servico_p3.executar_modulo(
                 modulo_id=modulo_id, time=time, alvo=alvo, modo_tratamento=modo
@@ -308,7 +308,7 @@ def criar_blueprint(
     def api_projeto3_hibrido():
         time = request.args.get("time", "Dallas Mavericks", type=str).strip()
         alvo = request.args.get("alvo", "PTS", type=str).strip()
-        modo = request.args.get("modo", "tratado", type=str).strip()
+        modo = request.args.get("modo", sv_base.MODO_PADRAO, type=str).strip()
         time_comp = request.args.get("time_comparacao", "", type=str).strip() or None
         metodos_raw = request.args.get("metodos", "", type=str).strip()
         metodos = [m.strip() for m in metodos_raw.split(",") if m.strip()] if metodos_raw else None
@@ -326,7 +326,7 @@ def criar_blueprint(
     def api_projeto3_diagnostico():
         time = request.args.get("time", "Dallas Mavericks", type=str).strip()
         alvo = request.args.get("alvo", "PTS", type=str).strip()
-        modo = request.args.get("modo", "tratado", type=str).strip()
+        modo = request.args.get("modo", sv_base.MODO_PADRAO, type=str).strip()
         return jsonify(
             servico_p3.diagnostico(time=time, alvo=alvo, modo_tratamento=modo)
         )

@@ -15,7 +15,9 @@ Acessível diretamente pelo menu lateral (ou via `/projeto3`), implementa integr
    - Hub de avaliação com matriz completa de rastreabilidade dos requisitos do Projeto 3 e destaque para as observações OBS-1 e OBS-2.
 2. **8 Módulos Independentes (`/projeto3/metodos` e pacote `selecao_variaveis/`)**:
    - **Correlação de Pearson**, **Correlação de Spearman**, **Teste de Significância Estatística (p-value OLS)**, **VIF (Variance Inflation Factor)**, **Mutual Information (Informação Mútua)**, **Random Forest Feature Importance**, **LASSO Regression (Regularização L1)** e **Permutation Importance**.
-   - Seletor interativo de Time (Dallas Mavericks, Indiana Pacers, Ambos e todos os 30 times da NBA), Variável Alvo (`PTS`, `AST`, `REB`, `FG3M`, `STL`, `BLK`, `TOV`, `PF`, `FGM`, `FG_PCT`, `FTM`), corte (`Top 3`, `Top 5`, `Top 10`, `Todas`) e modo de tratamento pré-seleção (`Tratado padrão`, `Prevenção estrita de Data Leakage`, `Bruto`).
+   - Seletor interativo de Time (Dallas Mavericks, Indiana Pacers, Ambos e todos os 30 times da NBA), Variável Alvo (`PTS`, `AST`, `REB`, `FG3M`, `STL`, `BLK`, `TOV`, `PF`, `FGM`, `FG_PCT`, `FTM`), corte (`Top 3`, `Top 5`, `Top 10`, `Todas`) e modo de tratamento pré-seleção (`Padrão — prevenção de Data Leakage`, `Sem prevenção de leakage` — só para comparação — e `Bruto`).
+   - **Data Leakage tratado por padrão:** além de W/L/W_PCT/WL, os componentes da fórmula do alvo saem da matriz X. Para `PTS = 2·FGM + FG3M + FTM`, saem FGM, FG3M, FTM **e** os aproveitamentos FG_PCT, FG3_PCT e FT_PCT, pois aproveitamento × tentativas reconstrói os pontos (sem essa remoção o R² do OLS/LASSO chega a 1,00).
+   - O **VIF** mede redundância entre preditoras, não relação com o alvo; por isso é exibido como módulo e usado no diagnóstico, mas não entra no Ranking Híbrido.
    - Cada módulo exibe gráfico horizontal padronizado, tabela de ranking, **tabela de critérios internos da técnica** e interpretação crítica dinâmica, além do resumo consolidado Top 3/5/10 dos 8 métodos.
 3. **Ranking Híbrido & Comparação entre Times (`/projeto3/hibrido`)**:
    - Checkboxes livres para o usuário escolher quais métodos combinar e comparar lado a lado (matriz de posições por método, média dos ranks, score Borda 0–100 e consenso).
@@ -88,7 +90,7 @@ CSV e o domínio não conhece Flask. Antes do repositório estatístico, o
 preparador lê a fonte original e gera
 `dados/estatisticas_times_selecionados.csv`, contendo exclusivamente os Dallas
 Mavericks e Indiana Pacers. O repositório lê somente esse CSV derivado para
-os cálculos; registros dos demais times não entram na análise. O repositório entrega cópias do DataFrame,
+os cálculos dos Projetos 1 e 2 (Partes 1 e 2). O **Projeto 3** e a Parte 3 do Projeto 2 usam a **base completa** (30 times, 2.238 jogos), conforme o enunciado. O repositório entrega cópias do DataFrame,
 evitando que uma requisição altere o estado usado por outra. O carregamento é
 preguiçoso e protegido por bloqueio, portanto importar a aplicação não falha
 apenas porque a fonte ainda não foi acessada.
@@ -148,7 +150,7 @@ contém a liga inteira e é mantido em `dados/` como fonte bruta. Na
 inicialização do primeiro acesso aos dados, o sistema executa a etapa de
 preparação e gera `dados/estatisticas_times_selecionados.csv`.
 Esse arquivo possui somente os registros dos dois times atribuídos ao grupo e
-é a única base entregue ao cálculo estatístico. Ele contém 149 jogos no recorte
+é a base do Projeto 1 e das Partes 1 e 2 do Projeto 2 (o Projeto 3 lê a liga inteira). Ele contém 149 jogos no recorte
 atual (74 Mavericks e 75 Pacers). Se o CSV original for atualizado, a base
 selecionada é regenerada automaticamente antes de ser lida.
 

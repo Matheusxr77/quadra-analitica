@@ -901,9 +901,9 @@ function renderizarCardsClustersP2(containerId, clusters, modo = "partidas") {
       ? `<div class="chips-times">${c.times.map((t) => `<span class="chip-time">${escaparHtml(t)}</span>`).join("")}</div>`
       : "";
     return `
-      <article class="card-cluster-perfil" style="border-left-color: ${c.cor};">
+      <article class="card-cluster-perfil" data-cor-borda="${c.cor}">
         <div class="card-cluster-topo">
-          <h4><span style="color: ${c.cor};">${escaparHtml(c.nome)}</span> — ${escaparHtml(c.rotulo)}</h4>
+          <h4><span data-cor-texto="${c.cor}">${escaparHtml(c.nome)}</span> — ${escaparHtml(c.rotulo)}</h4>
           <span class="card-cluster-badge">${c.contagem} ${unidadeQtd} (${formatar(c.proporcao, 1)}%)</span>
         </div>
         <p>${escaparHtml(c.descricao)}</p>
@@ -1096,7 +1096,7 @@ function renderizarBoxplotP2(canvasId, tbodyId, chave, dados, varAtiva) {
   if (tbody) {
     tbody.innerHTML = boxData.map((b) => `
       <tr>
-        <td><strong style="color: ${b.cor};">${escaparHtml(b.cluster_nome)}</strong></td>
+        <td><strong data-cor-texto="${b.cor}">${escaparHtml(b.cluster_nome)}</strong></td>
         <td class="num">${b.n}</td>
         <td class="num">${formatar(b.media)}</td>
         <td class="num">${formatar(b.mediana)}</td>
@@ -1356,7 +1356,7 @@ function renderizarTabelaMediasP2(tbodyId, clusters) {
   if (!tbody || !clusters) return;
   tbody.innerHTML = clusters.map((c) => `
     <tr>
-      <td><strong style="color: ${c.cor};">${escaparHtml(c.nome)}</strong></td>
+      <td><strong data-cor-texto="${c.cor}">${escaparHtml(c.nome)}</strong></td>
       <td>${escaparHtml(c.destaque)}</td>
       <td class="num">${c.contagem} (${formatar(c.proporcao, 1)}%)</td>
       <td class="num">${formatar(c.medias.PTS)}</td>
@@ -1494,7 +1494,7 @@ async function carregarProjeto2Parte2() {
           <td><strong>${escaparHtml(item.algoritmo)}</strong></td>
           <td>${escaparHtml(item.paradigma)}</td>
           <td class="num">${item.clusters_identificados}</td>
-          <td class="num">${item.ruido_outliers > 0 ? `<span style="color: var(--laranja); font-weight: 700;">${item.ruido_outliers}</span>` : "0"}</td>
+          <td class="num">${item.ruido_outliers > 0 ? `<span class="destaque-laranja">${item.ruido_outliers}</span>` : "0"}</td>
           <td class="num"><strong>${formatar(item.silhouette, 4)}</strong></td>
           <td class="num">${formatar(item.davies_bouldin, 4)}</td>
           <td class="num">${formatar(item.calinski_harabasz, 2)}</td>
@@ -1582,7 +1582,7 @@ async function carregarProjeto2Parte3() {
           <h4>Pergunta ${p.id}: ${escaparHtml(p.pergunta)}</h4>
           <p class="cartao-paragrafo">${escaparHtml(p.resposta)}</p>
           ${p.detalhes && p.detalhes.length > 0 ? `
-            <ul style="margin: 8px 0; padding-left: 18px; font-size: 11.5px; color: #a0b3c6;">
+            <ul class="lista-compacta">
               ${p.detalhes.map((d) => `<li>${escaparHtml(d)}</li>`).join("")}
             </ul>
           ` : ""}
@@ -1598,7 +1598,7 @@ async function carregarProjeto2Parte3() {
           <td><strong>${escaparHtml(item.algoritmo)}</strong></td>
           <td>${escaparHtml(item.paradigma)}</td>
           <td class="num">${item.clusters_identificados}</td>
-          <td class="num">${item.ruido_outliers > 0 ? `<span style="color: var(--laranja); font-weight: 700;">${item.ruido_outliers}</span>` : "0"}</td>
+          <td class="num">${item.ruido_outliers > 0 ? `<span class="destaque-laranja">${item.ruido_outliers}</span>` : "0"}</td>
           <td class="num"><strong>${formatar(item.silhouette, 4)}</strong></td>
           <td class="num">${formatar(item.davies_bouldin, 4)}</td>
           <td class="num">${formatar(item.calinski_harabasz, 2)}</td>
@@ -1900,7 +1900,7 @@ async function carregarProjeto3Metodos() {
             <td><strong>${escaparHtml(m.nome)}</strong></td>
             <td><span class="status-badge badge-top3">${escaparHtml(m.top_3.join(", "))}</span></td>
             <td>${escaparHtml(m.top_5.join(", "))}</td>
-            <td style="font-size: 11px; color: var(--mudo);">${escaparHtml(m.top_10.join(", "))}</td>
+            <td class="celula-top10">${escaparHtml(m.top_10.join(", "))}</td>
             <td><button type="button" class="link-acao btn-selecionar-mod-p3" data-mod="${escaparHtml(id)}">Auditar</button></td>
           </tr>
         `;
@@ -1918,12 +1918,12 @@ async function carregarProjeto3Metodos() {
   async function atualizar() {
     const time = selTime.value;
     const alvo = selAlvo.value;
-    const modo = selModo ? selModo.value : "tratado";
+    const modo = selModo ? selModo.value : "sem_leakage_estrito";
     const chave = `${time}|${alvo}|${modo}`;
     if (chave !== cacheChave) {
-      cacheDados = await fetch(
+      cacheDados = await buscarJsonP3(
         `/api/projeto3/analise?time=${encodeURIComponent(time)}&alvo=${encodeURIComponent(alvo)}&modo=${encodeURIComponent(modo)}`
-      ).then((r) => r.json());
+      );
       cacheChave = chave;
     }
     renderizarModuloAtivo();
@@ -1940,6 +1940,32 @@ async function carregarProjeto3Metodos() {
 // ---------------------------------------------------------------------------
 // Projeto 3 — Ranking Híbrido & Comparação entre Times (/projeto3/hibrido)
 // ---------------------------------------------------------------------------
+
+// Busca da API do Projeto 3 com aviso visível enquanto os 8 módulos são calculados
+// (a primeira combinação de time/alvo pode levar alguns segundos no Render).
+let requisicoesP3Pendentes = 0;
+async function buscarJsonP3(url) {
+  let aviso = document.getElementById("aviso-carregando-p3");
+  if (!aviso) {
+    aviso = document.createElement("div");
+    aviso.id = "aviso-carregando-p3";
+    aviso.className = "aviso-carregando";
+    aviso.setAttribute("role", "status");
+    aviso.textContent = "Calculando os métodos para o time e o alvo escolhidos…";
+    document.body.appendChild(aviso);
+  }
+  requisicoesP3Pendentes += 1;
+  aviso.classList.add("visivel");
+  try {
+    const resposta = await fetch(url);
+    const dados = await resposta.json();
+    if (!resposta.ok) throw new Error(dados.erro || dados.mensagem || `Erro ${resposta.status}`);
+    return dados;
+  } finally {
+    requisicoesP3Pendentes -= 1;
+    if (requisicoesP3Pendentes === 0) aviso.classList.remove("visivel");
+  }
+}
 
 async function carregarProjeto3Hibrido() {
   const selTime = document.getElementById("seletor-p3h-time");
@@ -1968,11 +1994,11 @@ async function carregarProjeto3Hibrido() {
     const time = selTime.value;
     const timeB = selTimeB ? selTimeB.value : "";
     const alvo = selAlvo.value;
-    const modo = selModo ? selModo.value : "tratado";
+    const modo = selModo ? selModo.value : "sem_leakage_estrito";
     const limite = parseInt(selTop ? selTop.value : "10", 10) || 10;
 
     const url = `/api/projeto3/hibrido?time=${encodeURIComponent(time)}&alvo=${encodeURIComponent(alvo)}&modo=${encodeURIComponent(modo)}&metodos=${encodeURIComponent(metodos.join(","))}&time_comparacao=${encodeURIComponent(timeB)}`;
-    const res = await fetch(url).then((r) => r.json());
+    const res = await buscarJsonP3(url);
     const hib = res.hibrido;
     const comp = res.comparativo_times;
 
@@ -1999,8 +2025,8 @@ async function carregarProjeto3Hibrido() {
       tbody.innerHTML = visiveis.map((r) => {
         const celsPos = hib.metodos_selecionados.map((m) => {
           const p = r.posicoes_por_metodo[m];
-          const destaque = p <= 3 ? 'style="color: var(--verde); font-weight: 700;"' : "";
-          return `<td class="num" ${destaque}>${p}º</td>`;
+          const destaque = p <= 3 ? " destaque-verde" : "";
+          return `<td class="num${destaque}">${p}º</td>`;
         }).join("");
         return `<tr>
           <td class="num"><strong>${r.posicao}º</strong></td>
@@ -2142,11 +2168,11 @@ async function carregarProjeto3Diagnostico() {
   async function atualizar() {
     const time = selTime.value;
     const alvo = selAlvo.value;
-    const modo = selModo ? selModo.value : "tratado";
+    const modo = selModo ? selModo.value : "sem_leakage_estrito";
 
-    const res = await fetch(
+    const res = await buscarJsonP3(
       `/api/projeto3/analise?time=${encodeURIComponent(time)}&alvo=${encodeURIComponent(alvo)}&modo=${encodeURIComponent(modo)}`
-    ).then((r) => r.json());
+    );
     const diag = res.diagnostico;
     const vifMod = res.modulos.vif;
 
@@ -2237,3 +2263,20 @@ async function carregarProjeto3Diagnostico() {
 carregarProjeto3Metodos();
 carregarProjeto3Hibrido();
 carregarProjeto3Diagnostico();
+
+// A CSP do app (style-src 'self') bloqueia atributos style="..." gerados em HTML.
+// Cores dinâmicas (ex.: cor de cada cluster) vêm em data-cor-* e são aplicadas via
+// CSSOM, que a CSP permite.
+function aplicarCoresDinamicas(raiz) {
+  if (!raiz || !raiz.querySelectorAll) return;
+  const alvos = raiz.matches && raiz.matches("[data-cor-texto],[data-cor-borda]") ? [raiz] : [];
+  alvos.push(...raiz.querySelectorAll("[data-cor-texto],[data-cor-borda]"));
+  alvos.forEach((el) => {
+    if (el.dataset.corTexto) el.style.color = el.dataset.corTexto;
+    if (el.dataset.corBorda) el.style.borderLeftColor = el.dataset.corBorda;
+  });
+}
+aplicarCoresDinamicas(document.body);
+new MutationObserver((mudancas) => {
+  mudancas.forEach((m) => m.addedNodes.forEach((no) => aplicarCoresDinamicas(no)));
+}).observe(document.body, { childList: true, subtree: true });

@@ -143,3 +143,27 @@ def test_validacao_erros_projeto3(cliente):
     assert cliente.get("/api/projeto3/analise?time=Dallas%20Mavericks&alvo=INEXISTENTE").status_code == 400
     assert cliente.get("/api/projeto3/modulo/invalido?time=Dallas%20Mavericks&alvo=PTS").status_code == 400
     assert cliente.get("/api/projeto3/analise?time=Dallas%20Mavericks&alvo=PTS&modo=invalido").status_code == 400
+
+
+def test_modo_padrao_remove_leakage_indireto_de_pts(cliente):
+    # Sem parâmetro de modo, o padrão é a prevenção de leakage.
+    dados = cliente.get("/api/projeto3/analise?time=Dallas%20Mavericks&alvo=PTS").get_json()
+    assert dados["modo_tratamento"] == "sem_leakage_estrito"
+    # Aproveitamento × tentativas reconstrói FGM/FG3M/FTM: os percentuais também saem.
+    for vazamento in ("FGM", "FG3M", "FTM", "FG_PCT", "FG3_PCT", "FT_PCT"):
+        assert vazamento not in dados["variaveis_independentes"]
+    assert dados["modulos"]["pvalue"]["r2_modelo"] < 0.99
+
+    # O modo sem prevenção continua disponível só para demonstrar o R² inflado.
+    sem = cliente.get("/api/projeto3/analise?time=Dallas%20Mavericks&alvo=PTS&modo=tratado").get_json()
+    assert sem["modulos"]["pvalue"]["r2_modelo"] > 0.999
+
+
+def test_vif_fica_fora_do_ranking_hibrido(cliente):
+    dados = cliente.get(
+        "/api/projeto3/hibrido?time=Dallas%20Mavericks&alvo=AST&metodos=pearson,vif,lasso"
+    ).get_json()
+    hib = dados["hibrido"]
+    assert hib["metodos_selecionados"] == ["pearson", "lasso"]
+    assert hib["metodos_ignorados"] == ["vif"]
+    assert "vif" not in hib["ranking"][0]["posicoes_por_metodo"]

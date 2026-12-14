@@ -26,7 +26,7 @@
 </nav>
 
 <!-- Seletores Interativos -->
-<section class="controles painel controles-grade-5" style="margin-top: 24px;">
+<section class="controles painel controles-grade-5 ei-2">
   <div>
     <label for="seletor-p3m-time">TIME</label>
     <select id="seletor-p3m-time">
@@ -70,34 +70,34 @@
   <div>
     <label for="seletor-p3m-modo">TRATAMENTO PRÉ-SELEÇÃO</label>
     <select id="seletor-p3m-modo">
-      <option value="tratado" selected>Tratado padrão (sem OREB/DREB redundantes)</option>
-      <option value="sem_leakage_estrito">Prevenção estrita de Data Leakage</option>
+      <option value="sem_leakage_estrito" selected>Padrão — prevenção de Data Leakage</option>
+      <option value="tratado">Sem prevenção de leakage (demonstra R² inflado)</option>
       <option value="bruto">Bruto (com OREB/DREB para ver VIF→∞)</option>
     </select>
   </div>
 </section>
 
 <!-- Cards de Resumo: Top 3, Top 5, Top 10 do Módulo Selecionado -->
-<section class="grade-tres" style="margin-top: 20px;">
-  <article class="cartao" style="border-left: 3px solid var(--verde);">
+<section class="grade-tres ei-11">
+  <article class="cartao ei-22">
     <div class="rotulo">TOP 3 VARIÁVEIS (<span class="p3m-nome-curto">Pearson</span>)</div>
-    <div class="valor" style="font-size: 18px;" id="p3m-top3">—</div>
+    <div class="valor ei-23" id="p3m-top3">—</div>
     <div class="detalhe">Prioridade máxima para o modelo</div>
   </article>
-  <article class="cartao" style="border-left: 3px solid var(--azul);">
+  <article class="cartao ei-24">
     <div class="rotulo">TOP 5 VARIÁVEIS</div>
-    <div class="valor" style="font-size: 16px;" id="p3m-top5">—</div>
+    <div class="valor ei-25" id="p3m-top5">—</div>
     <div class="detalhe">Conjunto compacto recomendado</div>
   </article>
-  <article class="cartao" style="border-left: 3px solid var(--laranja);">
+  <article class="cartao ei-26">
     <div class="rotulo">TOP 10 VARIÁVEIS</div>
-    <div class="valor" style="font-size: 13px; line-height: 1.5;" id="p3m-top10">—</div>
+    <div class="valor ei-27" id="p3m-top10">—</div>
     <div class="detalhe" id="p3m-detalhe-amostra">n = — jogos</div>
   </article>
 </section>
 
 <!-- Gráfico + Interpretação Textual Crítica do Módulo Selecionado -->
-<section class="grade-graficos" style="margin-top: 20px;">
+<section class="grade-graficos ei-11">
   <article class="painel">
     <div class="cabecalho-painel">
       <div>
@@ -118,10 +118,10 @@
         <h3>Interpretação Textual do Módulo</h3>
       </div>
     </div>
-    <p id="p3m-interpretacao" style="margin-top: 12px; font-size: 13px; line-height: 1.75; color: #c5d0dc;">
+    <p class="ei-28" id="p3m-interpretacao">
       Carregando análise crítica…
     </p>
-    <div id="p3m-nota-tratamento" class="nota-metodo" style="margin-top: 14px;"></div>
+    <div id="p3m-nota-tratamento" class="nota-metodo ei-6"></div>
   </article>
 </section>
 
@@ -134,7 +134,7 @@
       <p>Todas as métricas padronizadas com 4 casas decimais e classificação de corte (Top 3, Top 5, Top 10).</p>
     </div>
   </div>
-  <div class="tabela-rolavel" style="margin-top: 14px;">
+  <div class="tabela-rolavel ei-6">
     <table class="tabela-medida">
       <thead id="p3m-thead-ranking"></thead>
       <tbody id="p3m-tbody-ranking">
@@ -150,10 +150,10 @@
     <div>
       <p class="sobrelinha">TRANSPARÊNCIA METODOLÓGICA (EXIGÊNCIA DO EDITAL)</p>
       <h2>Tabela de Critérios Internos — <span class="p3m-nome-curto">Correlação de Pearson</span></h2>
-      <p>Critérios matemáticos utilizados internamente por esta técnica para definir Top 1, Top 3, Top 5, Top 10 e descarte.</p>
+      <p>Critérios matemáticos utilizados internamente por esta técnica. A <strong>posição</strong> (Top 1, Top 3, Top 5, Top 10) vem da ordenação pelo score da técnica; as faixas abaixo são os <strong>limiares de força</strong> que ela usa para classificar cada variável (coluna "Classificação" do ranking). Por isso, quando várias variáveis superam o limiar mais alto, uma variável "forte" pode aparecer em 2º ou 3º lugar.</p>
     </div>
   </div>
-  <div class="tabela-rolavel" style="margin-top: 14px;">
+  <div class="tabela-rolavel ei-6">
     <table class="tabela-medida">
       <thead>
         <tr>
@@ -176,7 +176,7 @@
       <p>Resumo simultâneo dos 8 módulos para o time e alvo selecionados (clique em qualquer linha para abrir o detalhe acima).</p>
     </div>
   </div>
-  <div class="tabela-rolavel" style="margin-top: 14px;">
+  <div class="tabela-rolavel ei-6">
     <table class="tabela-medida">
       <thead>
         <tr>

@@ -149,7 +149,7 @@ def auditar_problemas_selecao(
             "problema": "Redundância de Variáveis",
             "status": "Alerta" if redundancias_detectadas else "Controlado",
             "diagnostico": "; ".join(redundancias_detectadas) or "Nenhuma redundância algébrica ativa na matriz X.",
-            "tratamento": "No modo Tratado, OREB e DREB são removidos mantendo REB; razões de aproveitamento (FG_PCT, FG3_PCT, FT_PCT) são monitoradas via VIF/LASSO.",
+            "tratamento": "Nos modos padrão e sem prevenção, OREB e DREB são removidos mantendo REB; razões de aproveitamento (FG_PCT, FG3_PCT, FT_PCT) são monitoradas via VIF/LASSO.",
         },
         {
             "numero": "3",
@@ -159,7 +159,7 @@ def auditar_problemas_selecao(
                 f"W, L, W_PCT e WL foram excluídas preventivamente. Componentes contábeis do alvo {alvo} ainda presentes em X: "
                 + (", ".join(comps_presentes) if comps_presentes else "nenhum (modo estrito ativo ou alvo sem identidade direta).")
             ),
-            "tratamento": "Exclusão obrigatória de acumuladores/resultado (W, L, W_PCT, WL) + opção 'Prevenção estrita de Data Leakage' para remover componentes da fórmula do alvo.",
+            "tratamento": "Exclusão obrigatória de acumuladores/resultado (W, L, W_PCT, WL). No modo padrão, os componentes da fórmula do alvo também são removidos — inclusive os aproveitamentos (ex.: FG_PCT × FGA = FGM), que reconstruiriam o alvo de forma indireta.",
         },
         {
             "numero": "4",
@@ -259,7 +259,7 @@ def auditar_problemas_selecao(
             "variavel": comp,
             "problema": f"Potencial Data Leakage algébrico para {alvo}",
             "motivo": f"'{comp}' integra diretamente a definição contábil de '{alvo}' no mesmo jogo.",
-            "tratamento": "Ativar o modo 'Prevenção estrita de Data Leakage' ou usar médias defasadas (lags de jogos anteriores) em modelos preditivos reais.",
+            "tratamento": "Voltar ao modo padrão (prevenção de Data Leakage) ou usar médias defasadas (lags de jogos anteriores) em modelos preditivos reais.",
         })
     if baixa_var:
         for bv in baixa_var:
@@ -400,7 +400,7 @@ def obter_relatorio_tecnico_p3() -> dict[str, Any]:
         "limitacoes": [
             "Tamanho amostral por equipe (n = 74 jogos para Mavericks e n = 75 para Pacers): impõe cautela em modelos com muitas preditoras simultâneas (razão n/p próxima de 5), justificando priorizar Top 3 ou Top 5.",
             "Dados contemporâneos de box-score vs. previsão pré-jogo: estatísticas do mesmo jogo ajudam a entender os determinantes da variável alvo (explicação estrutural), mas para prever o PRÓXIMO jogo em produção deve-se usar médias móveis/defasadas (lags de t−1, t−3, t−5) para evitar data leakage.",
-            "Colinearidade natural do basquete: arremessos convertidos (FGM), tentados (FGA) e aproveitamento (FG_PCT) carregam informação sobreposta; por isso o sistema disponibiliza os modos Tratado, Prevenção Estrita de Leakage e Bruto.",
+            "Colinearidade natural do basquete: arremessos convertidos (FGM), tentados (FGA) e aproveitamento (FG_PCT) carregam informação sobreposta; por isso o sistema disponibiliza o modo padrão (prevenção de Data Leakage), o modo sem prevenção (para comparação) e o modo Bruto.",
             "Divergência entre paradigmas: nenhum método isolado é universalmente ótimo (Teorema No Free Lunch). O Ranking Híbrido mitiga o viés individual de cada técnica.",
         ],
     }

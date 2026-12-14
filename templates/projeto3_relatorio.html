@@ -22,7 +22,7 @@
 </nav>
 
 <!-- 1. Critérios Matemáticos das 8 Técnicas -->
-<section class="painel secao-inferior" style="margin-top: 24px;">
+<section class="painel secao-inferior ei-2">
   <div class="cabecalho-painel">
     <div>
       <p class="sobrelinha">CRITÉRIOS MATEMÁTICOS UTILIZADOS</p>
@@ -30,17 +30,17 @@
       <p>Equação governante, objetivo e limitação principal de cada técnica de seleção de variáveis.</p>
     </div>
   </div>
-  <div class="grade-cartoes-texto" style="margin-top: 16px;">
+  <div class="grade-cartoes-texto ei-4">
     {% for tec in relatorio.tecnicas_matematica %}
     <article class="cartao-texto">
       <h4>{{ tec.nome }}</h4>
       <p class="cartao-sub">{{ tec.tipo }}</p>
       <p class="cartao-paragrafo">{{ tec.resumo }}</p>
-      <div class="bloco-formula" style="margin: 10px 0;">
+      <div class="bloco-formula ei-16">
         <div class="formula">{{ tec.formula_html | safe }}</div>
       </div>
       <dl>
-        <dt style="color: var(--laranja);">Principal limitação:</dt>
+        <dt class="ei-13">Principal limitação:</dt>
         <dd>{{ tec.limitacao }}</dd>
       </dl>
     </article>
@@ -57,7 +57,7 @@
       <p>Por que PCA não substitui a seleção direta das variáveis originais do basquete.</p>
     </div>
   </div>
-  <div class="tabela-rolavel" style="margin-top: 14px;">
+  <div class="tabela-rolavel ei-6">
     <table class="tabela-medida">
       <thead>
         <tr>
@@ -87,10 +87,10 @@
       <h2>Limitações Encontradas e Decisões Metodológicas</h2>
     </div>
   </div>
-  <div class="lista-cards-clusters" style="margin-top: 14px;">
+  <div class="lista-cards-clusters ei-6">
     {% for lim in relatorio.limitacoes %}
-    <article class="card-cluster-perfil" style="border-left-color: var(--laranja);">
-      <p style="margin: 0; font-size: 13px;">{{ lim }}</p>
+    <article class="card-cluster-perfil ei-29">
+      <p class="ei-30">{{ lim }}</p>
     </article>
     {% endfor %}
   </div>
